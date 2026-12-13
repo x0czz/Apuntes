@@ -1,0 +1,750 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  spanish,
+  11pt,
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\usepackage{setspace}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+
+\ifLuaTeX
+\usepackage[bidi=basic,shorthands=off]{babel}
+\else
+\usepackage[bidi=default,shorthands=off]{babel}
+\fi
+\ifLuaTeX
+  \usepackage{selnolig} % disable illegal ligatures
+\fi
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\usepackage{float}
+\setlength{\emergencystretch}{3em}
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{tcolorbox}{}{\usepackage[skins,breakable]{tcolorbox}}
+\@ifpackageloaded{fontawesome5}{}{\usepackage{fontawesome5}}
+\definecolor{quarto-callout-color}{HTML}{909090}
+\definecolor{quarto-callout-note-color}{HTML}{0758E5}
+\definecolor{quarto-callout-important-color}{HTML}{CC1914}
+\definecolor{quarto-callout-warning-color}{HTML}{EB9113}
+\definecolor{quarto-callout-tip-color}{HTML}{00A047}
+\definecolor{quarto-callout-caution-color}{HTML}{FC5300}
+\definecolor{quarto-callout-color-frame}{HTML}{acacac}
+\definecolor{quarto-callout-note-color-frame}{HTML}{4582ec}
+\definecolor{quarto-callout-important-color-frame}{HTML}{d9534f}
+\definecolor{quarto-callout-warning-color-frame}{HTML}{f0ad4e}
+\definecolor{quarto-callout-tip-color-frame}{HTML}{02b875}
+\definecolor{quarto-callout-caution-color-frame}{HTML}{fd7e14}
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Tabla de contenidos}
+\else
+  \newcommand\contentsname{Tabla de contenidos}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{Listado de Figuras}
+\else
+  \newcommand\listfigurename{Listado de Figuras}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{Listado de Tablas}
+\else
+  \newcommand\listtablename{Listado de Tablas}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figura}
+\else
+  \newcommand\figurename{Figura}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Tabla}
+\else
+  \newcommand\tablename{Tabla}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listado}
+\newcommand*\listoflistings{\listof{codelisting}{Listado de Listados}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={ResIN explicado simple},
+  pdfauthor={Nicolas Outerbridge},
+  pdflang={es},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{ResIN explicado simple}
+\author{Nicolas Outerbridge}
+\date{2026-12-10}
+\begin{document}
+\maketitle
+
+\renewcommand*\contentsname{Contenido}
+{
+\setcounter{tocdepth}{1}
+\tableofcontents
+}
+
+\setstretch{1.25}
+\section{Resumen}\label{resumen}
+
+ResIN (\emph{Response Item Networks}) construye un mapa de las
+respuestas de una encuesta según qué tan seguido las elige la misma
+gente. Las respuestas que se eligen juntas quedan cerca y las que casi
+nunca se eligen juntas quedan lejos. La forma de ese mapa permite
+describir cómo se organizan las opiniones de una población: si existen
+bloques, dónde se ubican las posturas neutrales y qué posturas conectan
+a grupos distintos (\citeproc{ref-carpentras2024}{Carpentras et~al.
+2024}).
+
+El método no agrupa personas, sino respuestas. Las personas pueden
+ubicarse después en el mapa a partir de las respuestas que eligieron.
+
+\section{De preguntas a puntos en el
+mapa}\label{de-preguntas-a-puntos-en-el-mapa}
+
+Imaginemos una encuesta con dos preguntas, cada una con tres opciones:
+
+\begin{itemize}
+\tightlist
+\item
+  ``El aborto debería ser legal'': a favor, neutral, en contra.
+\item
+  ``Debería haber más control de armas'': a favor, neutral, en contra.
+\end{itemize}
+
+Un análisis tradicional trataría cada pregunta como una sola variable.
+ResIN, en cambio, separa cada opción de respuesta y la convierte en un
+punto propio del mapa, llamado \textbf{nodo}. Con dos preguntas de tres
+opciones hay seis nodos: ``Aborto: a favor'', ``Aborto: neutral'',
+``Aborto: en contra'', y los tres equivalentes para armas.
+
+Para ello, cada opción se transforma en una variable dicotómica
+(codificación \emph{dummy}) que indica si la persona eligió o no esa
+opción:
+
+\begin{longtable}[]{@{}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\centering\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\caption{Cada opción de respuesta se convierte en una variable
+dicotómica.}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+Persona
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Aborto: a favor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Aborto: neutral
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Aborto: en contra
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Armas: a favor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Armas: neutral
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Armas: en contra
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\centering
+Persona
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Aborto: a favor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Aborto: neutral
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Aborto: en contra
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Armas: a favor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Armas: neutral
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Armas: en contra
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Ana & sí & no & no & sí & no & no \\
+Beto & sí & no & no & no & sí & no \\
+Carla & no & no & sí & no & sí & no \\
+\end{longtable}
+
+\section{Qué respuestas van juntas}\label{quuxe9-respuestas-van-juntas}
+
+A partir de esas variables, ResIN evalúa para cada par de respuestas de
+preguntas distintas si las personas que eligieron una de ellas también
+eligieron la otra con más frecuencia de la que cabría esperar por azar.
+
+\begin{itemize}
+\tightlist
+\item
+  Si la frecuencia conjunta es \textbf{mayor que la esperada por azar},
+  las dos respuestas quedan unidas por un enlace. Mientras mayor la
+  diferencia, más fuerte el enlace.
+\item
+  Si es \textbf{igual o menor que la esperada por azar}, no hay enlace.
+\end{itemize}
+
+Técnicamente, esa medida es una correlación entre las variables
+dicotómicas. Para efectos de interpretación, puede entenderse como el
+grado en que dos respuestas son compartidas por las mismas personas.
+
+Las opciones de una misma pregunta no se conectan entre sí, porque son
+mutuamente excluyentes: nadie puede elegir ``a favor'' y ``en contra''
+en la misma pregunta.
+
+\section{Del conjunto de enlaces al
+mapa}\label{del-conjunto-de-enlaces-al-mapa}
+
+Para convertir los enlaces en un mapa, ResIN utiliza un
+\textbf{algoritmo de fuerzas}, específicamente el de Fruchterman y
+Reingold (\citeproc{ref-fruchterman1991}{Fruchterman y Reingold 1991}).
+Este algoritmo trata la red como un sistema físico con dos tipos de
+fuerza:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Repulsión.} Todos los nodos se repelen entre sí, con más
+  intensidad mientras más cerca están. Esto evita que se superpongan.
+\item
+  \textbf{Atracción.} Cada enlace funciona como un resorte que acerca a
+  los dos nodos que conecta. La atracción aumenta con la distancia y con
+  la fuerza del enlace: dos respuestas fuertemente asociadas se atraen
+  más que dos débilmente asociadas.
+\end{itemize}
+
+El algoritmo parte de posiciones aleatorias y ajusta la ubicación de
+cada nodo en sucesivas iteraciones, con desplazamientos cada vez
+menores, hasta alcanzar un equilibrio entre ambas fuerzas. Las
+posiciones de equilibrio son las coordenadas del mapa.
+
+En la práctica, el procedimiento está implementado en el paquete
+\texttt{ResIN} para R (\citeproc{ref-warncke2026}{Warncke et~al. 2026}),
+cuya función principal, \texttt{ResIN()}, realiza todos los pasos:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Codificación dummy} de las respuestas, con la función
+  \texttt{dummy\_cols()} del paquete \texttt{fastDummies}.
+\item
+  \textbf{Cálculo de las correlaciones} entre las variables dicotómicas,
+  por defecto con el coeficiente de Pearson.
+\item
+  \textbf{Eliminación de los enlaces negativos} y de los enlaces entre
+  opciones de una misma pregunta; opcionalmente, también de los enlaces
+  no significativos.
+\item
+  \textbf{Ubicación de los nodos} con el algoritmo de
+  Fruchterman-Reingold, mediante la función \texttt{layout\_with\_fr()}
+  del paquete \texttt{igraph}.
+\item
+  \textbf{Rotación del mapa} con un análisis de componentes principales,
+  de modo que la dirección en que más se extiende la red quede en el eje
+  horizontal. El argumento \texttt{left\_anchor} permite fijar qué
+  respuesta aparece a la izquierda, y \texttt{seed} fija el punto de
+  partida aleatorio para que el resultado sea reproducible.
+\end{enumerate}
+
+El artículo metodológico original implementó el mismo procedimiento en
+Python con la biblioteca \texttt{networkx}
+(\citeproc{ref-carpentras2024}{Carpentras et~al. 2024}).
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{img_resin/s_red_ejemplo.png}
+
+}
+
+\caption{\label{fig-red}Ejemplo con dos preguntas. Las posturas ``a
+favor'' quedan juntas a la derecha y las ``en contra'' a la izquierda.
+El neutral del aborto tiene un enlace débil con ``Armas: neutral'' y
+otro muy débil con ``Armas: en contra'', pero ninguno con ``Armas: a
+favor''; por eso queda más cerca de las posturas en contra. Elaboración
+propia.}
+
+\end{figure}%
+
+La Figura~\ref{fig-red} ilustra un aspecto central del método: la
+ubicación de las respuestas neutrales no se define de antemano. Quedan
+donde las sitúan sus enlaces, es decir, cerca de las respuestas con las
+que comparten personas. De este modo, ResIN puede mostrar que las
+posturas neutrales de un tema se asemejan más a uno de los grupos.
+
+\section{\texorpdfstring{El parámetro \(\theta\): la posición latente de
+cada
+persona}{El parámetro \textbackslash theta: la posición latente de cada persona}}\label{el-paruxe1metro-theta-la-posiciuxf3n-latente-de-cada-persona}
+
+En la literatura sobre ResIN y sobre Teoría de Respuesta al Ítem (IRT)
+se usa la letra griega \(\theta\) (``theta'') para designar la posición
+de una persona en un \textbf{rasgo latente}, es decir, una
+característica que no se observa directamente, como su orientación
+ideológica.
+
+\(\theta\) no es una variable de la base de datos: se infiere a partir
+de las respuestas de la persona. Puede representarse como un continuo
+horizontal, con las personas más conservadoras en un extremo y las más
+progresistas en el otro; \(\theta\) es la ubicación de cada persona en
+ese continuo.
+
+El eje horizontal de un mapa ResIN corresponde a ese mismo continuo,
+pero aplicado a las respuestas en lugar de a las personas.
+
+\section{La curva característica}\label{la-curva-caracteruxedstica}
+
+Para cada respuesta puede trazarse una \textbf{curva característica},
+que indica la probabilidad de que una persona elija esa respuesta según
+su posición en el continuo latente.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.9\linewidth,height=\textheight,keepaspectratio]{img_resin/s_curva.png}
+
+}
+
+\caption{\label{fig-curva}Curva característica de la respuesta ``de
+acuerdo con que el aborto sea legal''. La persona A, en el extremo
+conservador, casi nunca la elige; la persona B, en el centro, la elige
+con probabilidad del 50\%; la persona C, en el lado progresista, casi
+siempre. Elaboración propia.}
+
+\end{figure}%
+
+Dos propiedades de la curva son relevantes:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Ubicación.} El punto en que la curva alcanza el 50\% indica
+  dónde se sitúa la respuesta en el continuo. Si ese punto está muy a la
+  derecha, solo las personas más progresistas la eligen; si está a la
+  izquierda, la elige la mayoría.
+\item
+  \textbf{Pendiente.} Una curva empinada pasa rápidamente de una
+  probabilidad baja a una alta, lo que indica que la pregunta distingue
+  bien entre personas con posiciones parecidas. Una curva plana
+  distingue poco.
+\end{itemize}
+
+\subsection{Preguntas con cinco
+opciones}\label{preguntas-con-cinco-opciones}
+
+Cuando la pregunta tiene cinco opciones, desde ``muy en desacuerdo''
+hasta ``muy de acuerdo'', cada opción tiene su propia curva
+(Figura~\ref{fig-likert}). Las opciones extremas predominan en los
+bordes del continuo; las intermedias tienen forma de campana y
+predominan en el centro.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{img_resin/s_likert.png}
+
+}
+
+\caption{\label{fig-likert}Curvas características de las cinco opciones
+de una pregunta tipo Likert. En la franja inferior, la posición promedio
+en el continuo de las personas que eligen cada respuesta. Elaboración
+propia.}
+
+\end{figure}%
+
+La franja inferior de la figura muestra la posición promedio, en el
+continuo latente, de las personas que eligen cada respuesta. Carpentras
+et~al. (\citeproc{ref-carpentras2024}{2024}) demostraron que la
+coordenada horizontal que ResIN asigna a cada respuesta coincide
+estrechamente con esa posición. Por esta razón, el mapa no es una
+representación arbitraria: ordena las respuestas según la posición de
+quienes las eligen.
+
+\section{El solapamiento}\label{el-solapamiento}
+
+El concepto de solapamiento conecta las curvas características con los
+enlaces del mapa. Consideremos dos respuestas de preguntas distintas,
+por ejemplo ``Aborto: de acuerdo'' y ``Armas: de acuerdo'', cada una con
+su curva sobre el mismo continuo.
+
+\begin{itemize}
+\tightlist
+\item
+  Si ambas curvas se concentran en \textbf{la misma zona} del continuo,
+  las mismas personas tienden a elegir ambas respuestas: las curvas se
+  solapan.
+\item
+  Si se concentran en \textbf{zonas opuestas}, casi nadie elige ambas:
+  las curvas prácticamente no se solapan.
+\end{itemize}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{img_resin/s_solapamiento.png}
+
+}
+
+\caption{\label{fig-solap}Izquierda: dos respuestas ubicadas en zonas
+cercanas. El área gris representa a las personas que eligen ambas; al
+ser amplia, las respuestas quedan unidas por un enlace. Derecha: dos
+respuestas ubicadas en zonas opuestas; el área gris casi desaparece y no
+hay enlace. Elaboración propia.}
+
+\end{figure}%
+
+El solapamiento es, entonces, la proporción de personas que comparten
+dos respuestas porque ambas respuestas corresponden a la misma zona del
+continuo latente. Mientras mayor el solapamiento, más fuerte el enlace y
+más cercanas quedan las respuestas en el mapa.
+
+\begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-note-color!10!white, colframe=quarto-callout-note-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Por qué se descartan los enlaces negativos}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+Cuando dos curvas ya no se solapan, alejarlas todavía más casi no
+modifica la asociación entre ellas. En consecuencia, saber que dos
+respuestas no van juntas aporta poca información sobre la distancia que
+las separa. Por eso ResIN se apoya solo en las asociaciones positivas
+para ubicar los nodos (\citeproc{ref-carpentras2024}{Carpentras et~al.
+2024}).
+
+\end{tcolorbox}
+
+\section{Cómo leer un mapa ResIN}\label{cuxf3mo-leer-un-mapa-resin}
+
+En un ejemplo con más preguntas, el mapa adopta la forma de la
+Figura~\ref{fig-sim}.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{img_resin/fig_resin_simulada.png}
+
+}
+
+\caption{\label{fig-sim}Mapa ResIN de seis preguntas con datos
+simulados. Los círculos corresponden a preguntas políticas; los
+cuadrados, a una pregunta sobre música country. El tono va de negro
+(``muy en desacuerdo'') a blanco (``muy de acuerdo''). Elaboración
+propia.}
+
+\end{figure}%
+
+Se sugiere examinar los siguientes elementos, en este orden:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{El eje horizontal.} Representa la dimensión principal del
+  sistema de actitudes. En el ejemplo, va de las respuestas ``en
+  desacuerdo'' a la izquierda a las ``de acuerdo'' a la derecha.
+\item
+  \textbf{Los grupos.} Las respuestas cercanas y densamente conectadas
+  forman bloques: posturas que tienden a sostenerse simultáneamente. En
+  el ejemplo se observan dos bloques.
+\item
+  \textbf{La ubicación de las respuestas neutrales.} Pueden situarse al
+  centro, junto a uno de los bloques o formar un grupo propio.
+\item
+  \textbf{Las asimetrías.} En la pregunta sobre música country, la
+  opción ``muy de acuerdo'' se ubica dentro del bloque de la derecha,
+  porque ese grupo la elige de forma consistente; las otras cuatro
+  opciones quedan dispersas a la izquierda, porque el resto de las
+  personas responde sin un patrón definido. Esto indica una asimetría:
+  un grupo tiene una postura definida y el otro no.
+\item
+  \textbf{La forma general.} Una red alargada en el eje horizontal
+  indica opiniones alineadas en una sola dimensión, es decir,
+  polarización. Una red de forma circular indica escasa estructura.
+\end{enumerate}
+
+\begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-note-color!10!white, colframe=quarto-callout-note-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Precauciones de interpretación}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+El eje vertical es secundario y no debe interpretarse con la misma
+confianza que el horizontal. Además, la ausencia de un enlace entre dos
+respuestas no implica que sean opuestas; puede indicar simplemente que
+no comparten personas.
+
+\end{tcolorbox}
+
+\section{Aplicaciones}\label{aplicaciones}
+
+ResIN permite abordar preguntas sobre la organización de las opiniones
+en una población:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Estructura.} ¿Las opiniones se organizan en un eje, en varios
+  bloques o carecen de estructura? En Estados Unidos, todas las
+  respuestas neutrales sobre temas políticos quedaron dentro del bloque
+  republicano (\citeproc{ref-luders2024}{Lüders et~al. 2024}).
+\item
+  \textbf{Asimetría entre grupos.} ¿Un grupo sostiene posturas más
+  definidas que otro?
+\item
+  \textbf{Cambio en el tiempo.} Entre 2000 y 2020, las opiniones
+  políticas en Estados Unidos pasaron de una estructura difusa a dos
+  bloques claramente separados, fenómeno que los autores describen como
+  un ``huevo roto'' (\citeproc{ref-chen2025}{Chen et~al. 2025}).
+\item
+  \textbf{Roles de las posturas.} Algunas respuestas funcionan como
+  anclas de un grupo y otras como puentes entre grupos
+  (\citeproc{ref-chen2025}{Chen et~al. 2025}).
+\item
+  \textbf{Consecuencias.} En el caso de las vacunas, los países donde
+  las posturas favorables estaban más aisladas del resto del sistema
+  registraron después descensos en sus tasas de vacunación
+  (\citeproc{ref-carpentras2022}{Carpentras et~al. 2022}).
+\end{itemize}
+
+El método no permite establecer relaciones causales, requiere varias
+preguntas sobre un mismo dominio y no analiza relaciones entre personas.
+
+\section{Glosario}\label{glosario}
+
+\textbf{Algoritmo de fuerzas.} Procedimiento que ubica los nodos del
+mapa mediante un equilibrio entre atracción (por los enlaces) y
+repulsión (entre todos los nodos).
+
+\textbf{Asimetría.} Situación en que los grupos no son equivalentes: uno
+sostiene una postura definida sobre un tema y el otro no.
+
+\textbf{Curva característica.} Curva que indica la probabilidad de
+elegir una respuesta según la posición de la persona en el continuo
+latente.
+
+\textbf{Eje horizontal (dimensión principal).} Dirección en que más se
+extiende la red; representa el continuo latente principal.
+
+\textbf{Enlace.} Conexión entre dos respuestas que tienden a ser
+elegidas por las mismas personas.
+
+\textbf{Nodo.} Cada punto del mapa; corresponde a una opción de
+respuesta de una pregunta.
+
+\textbf{Solapamiento.} Proporción de personas que comparten dos
+respuestas porque ambas corresponden a la misma zona del continuo
+latente.
+
+\textbf{\(\theta\) (theta).} Posición de una persona en un rasgo
+latente, como su orientación ideológica.
+
+\section{Lecturas complementarias}\label{lecturas-complementarias}
+
+La versión extendida, con fórmulas y detalles técnicos, se encuentra en
+el documento \emph{ResIN: Redes de Ítems-Respuesta. Guía de estudio en
+profundidad}.
+
+\protect\phantomsection\label{refs}
+\begin{CSLReferences}{1}{1}
+\bibitem[\citeproctext]{ref-carpentras2022}
+Carpentras, Dino, Adrian Lüders, y Michael Quayle. 2022. {«Mapping the
+global opinion space to explain anti-vaccine attraction»}.
+\emph{Scientific Reports} 12: 6188.
+\url{https://doi.org/10.1038/s41598-022-10069-3}.
+
+\bibitem[\citeproctext]{ref-carpentras2024}
+Carpentras, Dino, Adrian Lueders, y Michael Quayle. 2024. {«Response
+Item Network ({ResIN}): A network-based approach to explore attitude
+systems»}. \emph{Humanities and Social Sciences Communications} 11: 589.
+\url{https://doi.org/10.1057/s41599-024-03037-x}.
+
+\bibitem[\citeproctext]{ref-chen2025}
+Chen, Yijing, Anne Speer, Bart de Bruin, Dino Carpentras, y Philip
+Warncke. 2025. {«A {``broken egg''} of {U.S.} political beliefs: Using
+response-item networks ({ResIN}) to measure ideological polarization»}.
+\emph{Network Science} 13: e20.
+\url{https://doi.org/10.1017/nws.2025.10016}.
+
+\bibitem[\citeproctext]{ref-fruchterman1991}
+Fruchterman, Thomas M. J., y Edward M. Reingold. 1991. {«Graph drawing
+by force-directed placement»}. \emph{Software: Practice and Experience}
+21 (11): 1129-64.
+
+\bibitem[\citeproctext]{ref-luders2024}
+Lüders, Adrian, Dino Carpentras, y Michael Quayle. 2024. {«Attitude
+networks as intergroup realities: Using network-modelling to research
+attitude-identity relationships in polarized political contexts»}.
+\emph{British Journal of Social Psychology} 63 (1): 37-51.
+\url{https://doi.org/10.1111/bjso.12665}.
+
+\bibitem[\citeproctext]{ref-warncke2026}
+Warncke, Philip, Dino Carpentras, Adrian Lüders, y Michael Quayle. 2026.
+\emph{Introducing {ResIN}: An applied tutorial to the
+{Response-Item-Networks} package for {R}}. Preprint, PsyArXiv.
+\url{https://osf.io/preprints/psyarxiv/7jvqc_v1}.
+
+\end{CSLReferences}
+
+
+
+
+\end{document}

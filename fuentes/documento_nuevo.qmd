@@ -1,0 +1,1123 @@
+---
+title: "ResIN: Redes de Ítems-Respuesta"
+subtitle: "Guía de estudio en profundidad"
+author: "Nicolas Outerbridge"
+date: 2026-12-10
+lang: es
+bibliography: references.bib
+nocite: |
+  @*
+link-citations: true
+format:
+  pdf:
+    pdf-engine: xelatex
+    documentclass: scrreprt
+    papersize: letter
+    fontsize: 11pt
+    linestretch: 1.2
+    geometry:
+      - margin=2.5cm
+    toc: true
+    toc-depth: 2
+    toc-title: "Índice"
+    number-sections: true
+    colorlinks: true
+    fig-pos: "H"
+    fig-cap-location: bottom
+    include-in-header:
+      text: |
+        \usepackage{float}
+        \setlength{\emergencystretch}{3em}
+execute:
+  eval: false
+---
+
+# Cómo usar esta guía {.unnumbered}
+
+Esta guía explica qué es ResIN (*Response Item Networks*, redes de ítems-respuesta), cómo funciona, por qué funciona y para qué sirve. Está pensada para leerse de principio a fin, pero cada capítulo se sostiene por sí solo. Fue elaborada con apoyo de Claude a partir de las publicaciones del equipo que desarrolló el método, y complementada con las preguntas y respuestas de una sesión de estudio.
+
+Las afirmaciones que vienen de las fuentes llevan una cita en formato autor-año y la bibliografía completa, con DOI, está al final. Hay además dos tipos de contenido propio de esta guía, marcados para que no se confundan con lo que dicen las fuentes:
+
+::: {.callout-tip title="Nota didáctica"}
+Explicaciones, analogías, comparaciones y ejemplos que no vienen de los papers, sino que se agregaron para hacer el material más claro. Cuando una nota hace una afirmación técnica que las fuentes no discuten, lo dice explícitamente.
+:::
+
+::: {.callout-note title="Ejemplo propio"}
+Cálculos, simulaciones y figuras hechos para esta guía. Sirven para ilustrar, no como evidencia del método.
+:::
+
+## Mapa de las fuentes {.unnumbered}
+
+Las siete fuentes principales, en orden cronológico:
+
+1. @carpentras2019. Documento de trabajo que el propio equipo llama "proto-ResIN": propone usar un grafo de fuerzas para ubicar respuestas de encuestas en un espacio bidimensional.
+2. @carpentras2022, en *Scientific Reports*. Primera aplicación de peso: actitudes hacia las vacunas en 144 países.
+3. @luders2024, en *British Journal of Social Psychology*. Relación entre actitudes e identidad partidaria en EE. UU. (se usó la versión preprint).
+4. @carpentras2024, en *Humanities and Social Sciences Communications*. La especificación formal del método y su validación frente a la Teoría de Respuesta al Ítem. Es el texto central.
+5. @chen2025, en *Network Science*. El "huevo roto": la polarización ideológica en EE. UU. entre 2000 y 2020.
+6. @warncke2026. Preprint del tutorial del paquete `ResIN` para R.
+7. @carpentras_bnt. Manuscrito de capítulo que propone la Teoría de Redes de Creencias (BNT).
+
+Si tienes poco tiempo, el camino mínimo es: capítulos 1 a 4 para entender el método, capítulo 7 para aprender a leer un gráfico ResIN y capítulo 13 para aplicarlo en R.
+
+# El problema: cómo estudiar sistemas de actitudes
+
+## Actitudes que no viven aisladas
+
+Una actitud es una evaluación sobre algún tema: estar a favor de legalizar el aborto, en contra de subir impuestos o ser neutral frente al control de armas. Las ciencias sociales estudian las actitudes porque ayudan a explicar fenómenos importantes. Además de representar el mundo, las actitudes sirven para moverse en él: comunican información sobre conceptos latentes como la visión de mundo o la identidad de una persona [@carpentras2024].
+
+Un ejemplo cotidiano: en redes sociales, donde el contexto es difuso, la gente usa las actitudes que otros expresan (tuits, likes, hashtags, biografías) como señales para clasificarlos como "de los míos" o "de los otros". Al expresar actitudes, cada persona se ubica a sí misma dentro de su entorno social [@carpentras2024].
+
+Las actitudes rara vez aparecen aisladas. Quien opina algo sobre el aborto tiende a opinar algo predecible sobre el matrimonio igualitario o la inmigración. A ese entramado se le llama **sistema de creencias** o **sistema de actitudes**. Desde @converse1964, la idea de que las creencias están conectadas entre sí se resume en el concepto de **restricción** (*constraint*): saber lo que alguien piensa de un tema permite predecir lo que piensa de otros [@chen2025].
+
+## Dos grandes familias de métodos
+
+Para estudiar estos sistemas existen, en términos gruesos, dos tradiciones:
+
+- **Modelos de variable latente.** Incluyen el análisis factorial y la Teoría de Respuesta al Ítem (IRT). Suponen que detrás de las respuestas hay una o varias dimensiones ocultas, como una escala izquierda-derecha, y buscan estimarlas. El análisis factorial resume muchos ítems en pocos factores.
+- **Análisis de redes de creencias** (*Belief Network Analysis*, BNA). En lugar de reducir los ítems a factores, dibuja un "mapa" de cómo se relacionan entre sí, sin cambiar su interpretación cualitativa [@carpentras2024].
+
+ResIN nace dentro de la segunda familia, pero, como veremos, establece un puente formal con la primera.
+
+::: {.callout-tip title="Nota didáctica"}
+No hay que confundir las redes de creencias con las redes sociales en sentido clásico. En una red de retuits o de seguidores, los nodos son **personas**. En una red de creencias, los nodos son **actitudes** y los enlaces indican qué tan seguido van juntas en la población [@carpentras2024]. ResIN pertenece a este segundo tipo.
+:::
+
+# Las redes de creencias (BNA) y sus límites
+
+## Cómo funciona el BNA clásico
+
+En el BNA tradicional, cada **ítem** de la encuesta es un nodo. El peso de cada enlace entre dos nodos suele ser la correlación entre los dos ítems, aunque se han usado alternativas como la divergencia de Kullback-Leibler [@carpentras2024; @boutyline2017].
+
+El método tiene ventajas claras. Permite inspeccionar visualmente un sistema de creencias completo de un vistazo: grupos de ítems, nodos periféricos, relaciones positivas y negativas. Admite análisis cuantitativos propios de las redes, como el tamaño de los clústeres, su separación y la centralidad de los nodos. Y es computacionalmente rápido, porque la red tiene tantos nodos como ítems y no tantos como personas [@carpentras2024].
+
+## Primer límite: un solo número no basta
+
+El problema de fondo es que el BNA resume la relación entre dos ítems en **un único número**. @carpentras2024 muestran dos situaciones en las que eso falla:
+
+1. **Relaciones no monótonas.** Supongamos que las personas de ambos extremos políticos puntúan alto en un ítem y los moderados puntúan bajo. La relación tiene forma de U y es casi perfecta, porque conociendo una variable se predice la otra, pero la correlación lineal da **cero**. Quien mire solo el coeficiente concluirá, equivocadamente, que no hay relación.
+2. **Relaciones distintas con el mismo coeficiente.** Los autores simulan tres patrones que dan la misma correlación (r = 0,45): uno en que todos responden igual salvo la extrema izquierda, otro en que todos responden igual salvo la extrema derecha y una relación lineal clásica con mucho ruido. Mirando solo el enlace es imposible saber cuál de los tres está detrás.
+
+Cambiar de coeficiente no resuelve el problema. La ambigüedad no depende de qué medida de asociación se use, sino de intentar resumir una relación compleja con un solo valor [@carpentras2024].
+
+## Segundo límite: la simetría implícita
+
+El segundo problema es más sutil. Cuando un ítem correlaciona positivamente con la autoubicación izquierda-derecha, lo natural es leerlo así: "cuanto más a la izquierda, más a favor; cuanto más a la derecha, más en contra". Esa lectura supone que las posturas de ambos polos son **simétricas**, como imágenes en un espejo.
+
+La realidad puede ser asimétrica. El ejemplo de los autores es la música country. Supongamos que a la gente de derecha le gusta claramente, pero la gente de izquierda no tiene una preferencia definida: a algunos les gusta, a otros no y otros son indiferentes. La correlación sigue siendo positiva y técnicamente es cierto que "el votante de derecha típico disfruta más la música country que el de izquierda típico". Pero esa cifra oculta lo más interesante: un grupo tiene una postura clara y el otro no tiene ninguna [@carpentras2024].
+
+Revisar a mano el diagrama de dispersión de cada par de ítems no es una salida práctica. Con N ítems hay del orden de N$^2$/2 pares, y aun así no se obtiene una visión del sistema completo, que es justamente lo que promete el BNA [@carpentras2024].
+
+::: {.callout-tip title="Nota didáctica"}
+Estos dos límites tienen una raíz común: el BNA trabaja a nivel de **ítem**, cuando la información interesante suele estar a nivel de **respuesta**. "Estar muy de acuerdo con el aborto legal" y "estar algo de acuerdo con el aborto legal" pueden comportarse de forma muy distinta en el sistema, pero el BNA las funde en un mismo nodo. ResIN parte exactamente de ahí.
+:::
+
+
+# La idea central de ResIN
+
+## Los nodos son respuestas, no ítems
+
+ResIN cambia una sola cosa respecto del BNA, pero ese cambio lo transforma todo: **cada opción de respuesta de cada ítem se convierte en un nodo**. Si el ítem "Las vacunas son útiles" tiene cinco niveles, desde "Muy de acuerdo" hasta "Muy en desacuerdo", ResIN genera cinco nodos: "Las vacunas son útiles: muy de acuerdo", "Las vacunas son útiles: algo de acuerdo", y así sucesivamente [@carpentras2024].
+
+En eso se parece más a la Teoría de Respuesta al Ítem, que también trabaja a nivel de respuestas, que al BNA clásico [@carpentras2024].
+
+## La intuición: lo que se elige junto, está cerca
+
+La lógica de fondo es sencilla. Mientras más personas respaldan a la vez dos actitudes (por ejemplo, apoyar la igualdad salarial y oponerse a recortar el salario mínimo), más cerca están esas actitudes en un espacio latente. ResIN modela todas las combinaciones posibles entre un conjunto de actitudes como una red estadística: las respuestas son los nodos y el peso de cada enlace indica con cuánta fuerza se atraen [@warncke2026].
+
+El resultado es una **red espacial**: cada nodo tiene una coordenada en un plano. Los autores la comparan con una red de aeropuertos, donde importa no solo qué aeropuertos tienen vuelos entre sí, sino también dónde están físicamente. La diferencia es que en ResIN la posición no es geográfica: la coordenada horizontal corresponde a una posición en un espacio latente, como el eje izquierda-derecha [@carpentras2024].
+
+## Por qué tanto detalle es una ventaja
+
+Con dos ítems de cinco niveles cada uno, el BNA produce **un** enlace, la correlación entre ambos ítems. ResIN produce **25**, uno por cada par de respuestas de ítems distintos. Según los autores, ese es el núcleo de por qué ResIN puede analizar situaciones complejas, como los espacios de opinión asimétricos, sin perder información [@carpentras2024].
+
+Hay además un cambio de supuestos. ResIN deja de suponer que las respuestas tienen propiedades de intervalo, ni siquiera ordinales, a nivel individual. En cambio, **reconstruye** las relaciones espaciales a nivel social, a partir de cómo se combinan las respuestas en la población [@carpentras2024]. Si "algo de acuerdo" termina ubicado entre "muy de acuerdo" y "neutral", no es porque el investigador lo haya impuesto, sino porque los datos lo muestran.
+
+::: {.callout-tip title="Nota didáctica"}
+Una forma de pensarlo: el BNA pregunta "¿estos dos temas van juntos?", mientras que ResIN pregunta "¿quién responde qué junto con qué?". La segunda pregunta es más fina y permite que la estructura ordinal, las asimetrías o los grupos aparezcan por sí solos en lugar de darse por supuestos.
+:::
+
+## Qué hace ResIN, y qué no
+
+Antes de entrar al procedimiento conviene despejar una confusión frecuente: ¿ResIN es un análisis de clúster? ¿Son correlaciones? ¿Relaciones entre variables o entre personas? La respuesta corta es que ResIN estudia **relaciones entre respuestas**, que es una forma más fina de estudiar relaciones entre variables. Usa correlaciones para hacerlo, y los clústeres son uno de sus resultados.
+
+- **¿Relaciones entre variables?** Sí, pero a nivel de respuesta. En un análisis convencional la unidad es la variable completa ("opinión sobre el aborto"). ResIN la desarma: cada opción de respuesta pasa a ser su propia variable y su propio nodo.
+- **¿Correlaciones?** Son la materia prima. ResIN calcula la correlación entre cada par de respuestas de ítems distintos, que en el fondo mide qué tan seguido la misma gente elige esas dos respuestas. Pero no se queda en la tabla: la convierte en una red y la ubica en un mapa donde la posición horizontal tiene significado latente.
+- **¿Análisis de clúster?** No en esencia, aunque produce clústeres. Una vez armada la red se pueden detectar comunidades, pero lo que se agrupa son **respuestas**, no personas. Un análisis de clúster clásico agrupa individuos; ResIN agrupa posturas.
+- **¿Relaciones entre personas?** No. Las personas no son nodos ni hay enlaces entre ellas, a diferencia de una red social. Lo que sí hace ResIN, como paso posterior, es dar a cada persona un puntaje: su posición en el mapa según las respuestas que eligió (sección 8.4).
+
+::: {.callout-tip title="Nota didáctica"}
+En una frase: ResIN dibuja un mapa de qué respuestas tiende a elegir la misma gente. Lo que se elige junto queda cerca, lo que nunca se elige junto queda lejos, y de la forma del mapa se leen la dimensión principal, los grupos, las asimetrías y los puentes.
+:::
+
+# El procedimiento paso a paso
+
+Esta sección sigue la especificación formal del tutorial del paquete de R [@warncke2026] y del artículo metodológico [@carpentras2024].
+
+## Paso 1. Partir de la tabla de la encuesta
+
+Se parte de una matriz **X** de *n* personas (filas) por *K* ítems (columnas). Cada celda contiene la respuesta de una persona a un ítem [@warncke2026].
+
+## Paso 2. Codificación dummy
+
+Cada ítem *i* con *J*~i~ opciones de respuesta se expande en *J*~i~ columnas binarias. Para la persona *l*, la columna correspondiente a la opción *j* vale 1 si esa persona eligió la opción *j*, y 0 en cualquier otro caso. El resultado es una matriz binaria **Y** de *n* $\times$ *s*, donde *s* es la suma de todas las opciones de todos los ítems [@warncke2026]. Por ejemplo, 8 ítems de 5 niveles generan 40 columnas, y por lo tanto 40 nodos.
+
+En el paquete `ResIN`, este paso se hace con `fastDummies::dummy_cols()`. El paquete también admite datos faltantes, por eliminación de casos o por pares, y ponderadores muestrales [@warncke2026].
+
+## Paso 3. Calcular las correlaciones entre respuestas
+
+Sobre **Y** se calcula una matriz de correlaciones **Z** de *s* $\times$ *s*. Por defecto se usa la correlación de Pearson [@warncke2026]. Como todas las variables son binarias, la elección del coeficiente no importa: Pearson, Spearman y el coeficiente $\phi$ (*phi*, desarrollado precisamente para variables binarias) dan exactamente el mismo resultado. Eso, además, facilita la interpretación, porque casi todo el mundo sabe leer una correlación de Pearson [@carpentras2024; @chen2025].
+
+La fórmula de $\phi$ para dos columnas binarias es:
+
+$$
+\phi(x_1,x_2)=\frac{n_{11}\,n_{00}-n_{10}\,n_{01}}{\sqrt{n_{1\bullet}\,n_{0\bullet}\,n_{\bullet 1}\,n_{\bullet 0}}}
+$$
+
+Donde *n*~11~ es el número de personas que eligieron ambas respuestas, *n*~00~ el de quienes no eligieron ninguna, *n*~10~ y *n*~01~ los casos en que se eligió solo una, y el punto ($\bullet$) indica que se suma sobre ambos valores de esa variable [@carpentras2024].
+
+El método también funciona con correlaciones tetracóricas, que el paquete ofrece como alternativa [@warncke2026]. Se calculan igual, entre las columnas 0/1, pero suponen que detrás de cada dummy hay una variable continua latente.
+
+### Las correlaciones se calculan entre las columnas dummy
+
+Un punto que suele generar dudas: las correlaciones **no** se calculan entre los ítems originales, sino entre las columnas 0/1 que resultan de la codificación dummy. El orden de las operaciones es:
+
+1. Se parte de los ítems originales, por ejemplo "Aborto" y "Armas", con tres niveles cada uno (+, 0, $-$).
+2. Se dummifica cada ítem en tres columnas 0/1:
+
+| Persona | A+ | A0 | A$-$ | B+ | B0 | B$-$ |
+|:-------:|:--:|:--:|:--:|:--:|:--:|:--:|
+| 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| 4 | 1 | 0 | 0 | 0 | 1 | 0 |
+| 7 | 0 | 0 | 1 | 0 | 1 | 0 |
+
+3. Se correlaciona cada columna 0/1 con cada otra columna 0/1 **de un ítem distinto**: A+ con B+, A+ con B0, A+ con B$-$, A0 con B+, y así. Cada una de esas correlaciones es el peso del enlace entre esos dos nodos.
+
+Con dos ítems de tres niveles salen $3 \times 3 = 9$ correlaciones. Lo que **nunca** se hace es correlacionar "Aborto" con "Armas" como variables completas, con sus valores de 1 a 3 o de 1 a 5: eso sería el BNA clásico, que da un solo número por par de ítems.
+
+
+## Paso 4. No conectar respuestas del mismo ítem
+
+Las correlaciones entre opciones del mismo ítem, como "Control de armas: de acuerdo" y "Control de armas: neutral", se fijan en cero. Esas respuestas son mutuamente excluyentes: si alguien eligió una, no eligió las otras. Su correlación negativa es un artefacto del formato de la encuesta y no aporta información sobre el sistema de actitudes [@carpentras2024; @warncke2026].
+
+## Paso 5. Descartar las correlaciones negativas para ubicar los nodos
+
+Las correlaciones negativas se recortan a cero:
+
+$$
+Z'_{uv}=\max(Z_{uv},\,0)
+$$
+
+Hay dos razones. La práctica es que el algoritmo de fuerzas que se usa en el paso siguiente solo admite pesos positivos. La de fondo es que, como se demuestra en el capítulo 6, las correlaciones negativas contienen información en su mayoría redundante para ubicar los nodos. Importante: esto **no** significa que esa información se pierda. Simplemente no se usa para calcular las posiciones, pero queda disponible para cualquier otro análisis [@carpentras2024].
+
+## Paso 5b. La poda de enlaces no significativos
+
+Opcionalmente, se pueden eliminar los enlaces que podrían ser puro ruido. El paquete ofrece dos criterios: un umbral de valor $p$ sin corregir, con pruebas $t$ por pares (por defecto $p < 0{,}05$), o el control de la tasa de falsos descubrimientos con el procedimiento de @benjamini1995 [@warncke2026].
+
+### El problema
+
+Cada correlación se calcula con una muestra, así que tiene error. Aunque en la población dos respuestas no tengan relación alguna, en la muestra la correlación casi nunca dará exactamente cero: dará 0,03 o 0,07 por azar. Si se dejan todos esos enlaces, la red se llena de conexiones débiles que igual tiran de los nodos en el algoritmo de fuerzas.
+
+### Opción 1: prueba $t$ de la correlación, sin corregir
+
+Para cada enlace se prueba la hipótesis nula de que la correlación poblacional es cero. Es la prueba de significación estándar del coeficiente de correlación de Pearson, la misma que hace `cor.test()` en R. **La prueba se aplica a la correlación, y el valor $p$ es su resultado**:
+
+$$
+t = \frac{r\sqrt{n-2}}{\sqrt{1-r^2}}
+$$
+
+El orden es: correlación $r$ $\rightarrow$ estadístico $t$ $\rightarrow$ valor $p$ $\rightarrow$ decisión. Por ejemplo, con $r = 0{,}12$ y $n = 400$:
+
+$$
+t = \frac{0{,}12 \times \sqrt{398}}{\sqrt{1 - 0{,}0144}} \approx \frac{0{,}12 \times 19{,}95}{0{,}993} \approx 2{,}41
+$$
+
+En una distribución $t$ con $n - 2 = 398$ grados de libertad, eso da $p \approx 0{,}016$. Como $0{,}016 < 0{,}05$, el enlace se conserva. Con 400 casos, en la práctica se eliminan los enlaces por debajo de $r \approx 0{,}10$.
+
+**¿Por qué una $t$ de Student?** Si la correlación poblacional es cero, el estadístico anterior sigue una distribución $t$ con $n-2$ grados de libertad. La intuición es que probar que la correlación es cero equivale a probar que la **pendiente** de una regresión simple entre las dos variables es cero; la fórmula es justamente pendiente dividida por su error estándar. Se usa $t$ y no la normal porque ese error estándar **se estima** con la misma muestra, lo que agrega incertidumbre (colas más gruesas). Los $n-2$ grados de libertad vienen de los dos parámetros estimados: intercepto y pendiente. Con muestras de encuesta, la $t$ y la normal son prácticamente iguales.
+
+**¿Y si las variables son 0/1?** El resultado exacto supone normalidad, y una dummy está lejos de ser normal. Dos cosas lo salvan. Primero, con $n$ grande la prueba funciona de forma aproximada por el teorema central del límite. Segundo, para dos variables binarias existe una equivalencia con la prueba chi-cuadrado de una tabla $2 \times 2$, $\chi^2 = n\,\phi^2$, y ambas llevan a conclusiones casi idénticas con $n$ grande. Además, cuando una de las variables es 0/1, la prueba $t$ de la correlación es matemáticamente idéntica a la prueba $t$ de diferencia de medias con varianzas iguales: correlacionar A+ con B+ equivale a comparar la proporción que eligió B+ entre quienes eligieron A+ y entre quienes no. Así, la prueba también se lee como: *¿los que eligieron esta respuesta eligen la otra más seguido que el resto?*
+
+::: {.callout-tip title="Nota didáctica"}
+La aproximación se debilita cuando una respuesta la eligen muy pocas personas (por ejemplo, 8 de 400 en "muy en desacuerdo"). Conviene revisar las frecuencias de cada opción antes de interpretar la poda y considerar juntar categorías muy pequeñas.
+:::
+
+### El problema de las comparaciones múltiples
+
+Una red ResIN tiene muchísimos enlaces. Con 8 ítems de 5 niveles hay 40 nodos y **700 pares posibles** entre respuestas de ítems distintos. Si se hacen 700 pruebas con $p < 0{,}05$, aunque ninguna relación fuera real se esperaría que unas 35 salieran significativas por azar.
+
+### Opción 2: tasa de falsos descubrimientos (FDR)
+
+El procedimiento de Benjamini-Hochberg no controla el error de cada prueba por separado, sino **qué proporción de los enlaces conservados son falsos**: con $q = 0{,}05$, en promedio no más del 5% de los enlaces que quedan serán ruido. Se ordenan los $m$ valores $p$ de menor a mayor y se compara cada uno con un umbral creciente, $(i/m) \times 0{,}05$; se conservan todos los enlaces hasta el último que pasa su umbral. Un ejemplo con cinco enlaces:
+
+| Posición $i$ | $p$ | Umbral $(i/5) \times 0{,}05$ | ¿Pasa? |
+|:---:|:---:|:---:|:---:|
+| 1 | 0,001 | 0,01 | Sí |
+| 2 | 0,008 | 0,02 | Sí |
+| 3 | 0,035 | 0,03 | No |
+| 4 | 0,041 | 0,04 | No |
+| 5 | 0,200 | 0,05 | No |
+
+Con FDR se conservan 2 enlaces; sin corregir se habrían conservado 4. Es más exigente que no corregir, pero mucho menos que Bonferroni, que aquí habría exigido $p < 0{,}01$ a todos.
+
+### El costo de podar
+
+Podar simplifica la red, pero una poda demasiado agresiva la rompe: en el ejemplo del tutorial, con $p < 0{,}05$ la red queda más limpia, y con $p < 0{,}01$ se parte en pedazos desconectados cuya ubicación ya no refleja la dimensión latente [@warncke2026]. Las correlaciones negativas ya se eliminaron en el paso anterior; la poda afecta a las positivas débiles.
+
+
+## Paso 6. Ubicar los nodos con un algoritmo de fuerzas
+
+Para obtener las coordenadas, ResIN usa el algoritmo de @fruchterman1991. Cada nodo se comporta como una partícula con carga eléctrica: todos se repelen entre sí. Al mismo tiempo, los enlaces actúan como resortes que acercan a los nodos conectados, y mientras mayor es el peso, más fuerte es el tirón. El sistema se mueve hasta alcanzar un equilibrio. Así, los grupos de respuestas muy correlacionadas quedan juntos y las respuestas poco correlacionadas con el resto quedan lejos [@carpentras2024].
+
+Las fuerzas de atracción (*F*~a~) y repulsión (*F*~r~) entre dos nodos a distancia *d*, con un enlace de peso *w*, son:
+
+$$
+F_a(d)=w\,\frac{d^2}{k_1} \qquad F_r(d)=-\frac{k_2^{\,2}}{d}
+$$
+
+donde *k*~1~ y *k*~2~ son constantes [@carpentras2024]. En R, el paquete usa `igraph::layout_with_fr()`. En Python, el artículo original usó `networkx` [@warncke2026; @carpentras2024].
+
+### Cómo funciona el algoritmo, iteración por iteración
+
+1. **Posiciones iniciales al azar.** Todos los nodos se reparten aleatoriamente en el plano.
+2. **Fuerza neta sobre cada nodo.** Se suman como vectores todos los empujones que recibe de los demás nodos (repulsión) y todos los tirones de sus enlaces (atracción).
+3. **Cada nodo se mueve un poco** en la dirección de su fuerza neta.
+4. **Se repite** cientos de veces. El tamaño máximo del paso, la "temperatura", baja en cada vuelta: los nodos se mueven mucho al principio y cada vez menos, hasta estabilizarse.
+5. **Se leen las posiciones finales**: esas son las coordenadas $(x, y)$.
+
+### Dónde entra la correlación
+
+La correlación entre dos columnas dummy es el peso $w$ de la fuerza de atracción: es la **fuerza del resorte**. Cada correlación decide dos cosas: **si hay resorte o no** (solo las correlaciones positivas entre ítems distintos que sobreviven a la poda se convierten en enlaces; entre los demás pares solo actúa la repulsión) y **qué tan fuerte tira** (una correlación de 0,80 tira ocho veces más que una de 0,10 a la misma distancia).
+
+Para ver la lógica, imaginemos dos nodos aislados unidos por un enlace de peso $w$, y supongamos por simplicidad $k_1 = k_2 = k$. Quedan quietos cuando la atracción iguala a la repulsión:
+
+$$
+\frac{w\,d^2}{k} = \frac{k^2}{d} \quad\Longrightarrow\quad d = \frac{k}{\sqrt[3]{w}}
+$$
+
+Con $w = 0{,}8$ la distancia de equilibrio es aproximadamente $1{,}1\,k$; con $w = 0{,}1$, aproximadamente $2{,}2\,k$: el doble de lejos. En una red real cada nodo está sometido a decenas de fuerzas, y su posición final es el compromiso entre todas.
+
+Con el ejemplo del capítulo 5: A+ y B+ quedan muy juntos (resorte de 0,80); A$-$ y B$-$ también (0,58); A+ y B$-$ no tienen resorte y solo se repelen, así que terminan en lados opuestos. A0 está tirado por dos resortes débiles, hacia B0 (0,22) y hacia B$-$ (0,10), y por ninguno hacia B+: su fuerza neta lo lleva hacia el polo "en contra". La asimetría no la impuso nadie: sale de cuáles correlaciones existen y de cuánto valen.
+
+### Tres consecuencias prácticas
+
+- **Las coordenadas no tienen unidades.** Un $x = 2{,}3$ no significa nada por sí solo; importa la posición de cada nodo respecto de los otros.
+- **Hay azar.** Como se parte de posiciones aleatorias, cada corrida da un dibujo levemente distinto. Por eso se fija una semilla (`seed`) y conviene verificar la estabilidad con bootstrap. Aun así, en 50 corridas distintas las coordenadas $x$ correlacionaron en promedio 0,99985 [@carpentras2024].
+- **No hay una fórmula cerrada.** No existe una ecuación que dé la coordenada de un nodo directamente a partir de sus correlaciones: sale de la iteración. Lo que se demuestra es que el resultado final aproxima la posición del nodo en IRT (capítulo 6).
+
+
+## Paso 7. Rotar el resultado
+
+La orientación que entrega el algoritmo de fuerzas es arbitraria: la misma red puede aparecer girada en cualquier ángulo. Por eso se aplica un análisis de componentes principales (PCA) a las coordenadas de los nodos. Se centra la nube de puntos y se rota de modo que la dirección de mayor varianza quede alineada con el eje *x*. La rotación no altera ninguna distancia entre nodos [@carpentras2024; @warncke2026].
+
+Aun después de rotar, la red puede salir "en espejo" entre una ejecución y otra: lo que una vez queda a la izquierda, otra vez queda a la derecha. Para evitarlo, el paquete permite fijar un **nodo ancla**, por ejemplo "aborto legal: muy de acuerdo", que siempre aparecerá a la izquierda. Esto no cambia ningún cálculo, solo mejora la replicabilidad [@warncke2026].
+
+### Para qué sirve el PCA aquí
+
+El PCA **no** se aplica a los datos de la encuesta ni reduce dimensiones: se aplica a la nube de puntos del mapa, es decir, a las coordenadas $(x, y)$ de los nodos. El algoritmo de fuerzas solo se ocupa de las distancias, así que la misma solución puede salir horizontal, inclinada o vertical. ResIN necesita que la dimensión latente principal quede en el eje $x$, porque eso es lo que se valida frente a IRT y lo que usan métricas como la linearización.
+
+El procedimiento es: centrar la nube en el origen, encontrar con PCA la dirección de mayor varianza (el eje largo de la nube) y girar para que esa dirección quede sobre el eje $x$. Como en dos dimensiones hay solo dos componentes, no se pierde nada: es el mismo dibujo, girado. Una **rotación ortogonal** es un giro rígido, como girar una foto sobre la mesa: conserva todas las distancias y ángulos.
+
+### ¿Y la rotación varimax?
+
+@chen2025 escriben en un pasaje que la posición de los nodos se determina con "una rotación varimax que alinea la orientación principal de la red con el eje X". Lo que describen es lo que hace el PCA, y el artículo metodológico y el paquete especifican PCA [@carpentras2024; @warncke2026]; lo más probable es que el término se haya usado en sentido laxo.
+
+La diferencia conceptual es esta. En el análisis factorial, varimax elige el giro que maximiza la varianza de las cargas al cuadrado dentro de cada factor, empujando cada carga hacia valores grandes o casi cero para que cada ítem cargue fuerte en un solo factor (estructura simple). Aplicado a las coordenadas de los nodos, buscaría que cada nodo quede pegado a uno de los dos ejes; el PCA busca que la nube quede lo más estirada posible sobre $x$. En una red alargada con una dirección dominante, ambos criterios dan el mismo resultado.
+
+::: {.callout-note title="Ejemplo propio"}
+En una simulación de una red alargada inclinada en 30°, PCA y varimax la dejaron igual de horizontal, con la misma dispersión en cada eje (2,79 en $x$ y 0,43 en $y$). Podrían diferir en redes redondas o con grupos en varias direcciones, y varimax no garantiza que la dimensión principal quede en $x$ y no en $y$. Esa es la razón de fondo para usar PCA.
+:::
+
+En resumen: el **algoritmo de fuerzas** decide qué está cerca de qué; el **PCA** pone la dimensión principal en horizontal; el **ancla** decide hacia qué lado mira.
+
+
+## Resultado
+
+Al terminar se tiene una red donde:
+
+- cada nodo es una respuesta concreta a un ítem concreto;
+- cada enlace indica qué tan seguido se eligen juntas dos respuestas;
+- cada nodo tiene coordenadas (*x*, *y*), y la coordenada *x* representa su posición en la dimensión latente principal.
+
+A partir de aquí se pueden detectar comunidades, calcular métricas, asignar puntajes a las personas o colorear los nodos según covariables. Todo eso se ve en los capítulos 7, 8 y 13.
+
+# Un ejemplo trabajado a mano
+
+::: {.callout-note title="Ejemplo propio"}
+Este ejemplo es inventado y deliberadamente pequeño, para seguir cada cálculo. Con diez personas ningún análisis real tendría sentido estadístico.
+:::
+
+Diez personas responden dos ítems con tres niveles cada uno (+ a favor, 0 neutral, $-$ en contra):
+
+- Ítem A, "El aborto debería ser legal": + + + + 0 0 $-$ $-$ $-$ $-$
+- Ítem B, "Debería haber más control de armas": + + + 0 0 $-$ 0 $-$ $-$ $-$
+
+(La persona 1 respondió + y +; la persona 4, + y 0; la persona 7, $-$ y 0; etc.)
+
+**Codificación dummy.** Se generan seis columnas: A+, A0, A$-$, B+, B0, B$-$. Por ejemplo, la columna A+ vale 1 para las personas 1 a 4 y 0 para el resto.
+
+**Una correlación paso a paso: A+ con B+.**
+
+- *n*~11~ = 3: las personas 1, 2 y 3 eligieron ambas.
+- *n*~10~ = 1: la persona 4 eligió A+ pero no B+.
+- *n*~01~ = 0: nadie eligió B+ sin A+.
+- *n*~00~ = 6: las seis personas restantes no eligieron ninguna.
+
+Los márgenes son: A+ = 4, no A+ = 6, B+ = 3, no B+ = 7. Entonces:
+
+$$
+\phi = \frac{3 \times 6 - 1 \times 0}{\sqrt{4 \times 6 \times 3 \times 7}} = \frac{18}{\sqrt{504}} \approx \frac{18}{22{,}45} \approx 0{,}80
+$$
+
+**La tabla completa** de correlaciones entre respuestas de ítems distintos (las de un mismo ítem no se calculan) queda así:
+
+- A+ con B+: **0,80** $\cdot$ con B0: $-$0,09 $\cdot$ con B$-$: $-$0,67
+- A0 con B+: $-$0,33 $\cdot$ con B0: **0,22** $\cdot$ con B$-$: **0,10**
+- A$-$ con B+: $-$0,53 $\cdot$ con B0: $-$0,09 $\cdot$ con B$-$: **0,58**
+
+**Recorte.** Al eliminar los valores negativos sobreviven cuatro enlaces: A+–B+ (0,80), A$-$–B$-$ (0,58), A0–B0 (0,22) y A0–B$-$ (0,10).
+
+**Qué muestra la red.** Hay dos polos claros: A+ con B+ y A$-$ con B$-$. Pero el neutral del ítem A (A0) no queda "al medio" de forma simétrica: además de unirse a B0, tiene un enlace positivo con B$-$ y ninguno con B+. En el plano, A0 quedaría más cerca del polo "en contra" que del polo "a favor". El BNA clásico habría resumido toda esta tabla en un solo número, la correlación entre A y B, y esa asimetría se habría perdido.
+
+::: {.callout-tip title="Nota didáctica"}
+Fíjate en que la posición intermedia de los neutrales no se impuso: emerge de los datos. Si los neutrales del ítem A se hubieran parecido a quienes están a favor en el ítem B, A0 se habría acercado al otro polo. Esa capacidad de dejar que la forma del sistema aparezca por sí sola es la esencia del método.
+:::
+
+
+# Por qué funciona: la conexión con la Teoría de Respuesta al Ítem
+
+Este es el capítulo más técnico y el más importante para entender por qué la coordenada *x* de un nodo ResIN tiene significado. Sigue de cerca a @carpentras2024.
+
+## Cómo mirar las curvas: el visor interactivo
+
+Las figuras de este capítulo son fotos fijas de un visor interactivo, *Curvas características IRT*, que se abre en el navegador: <https://claude.ai/artifact/AhiAQzgXKd5B3aQ4tBDWYN>. Tiene cuatro secciones, y vale la pena recorrerlas en este orden:
+
+1. **Un ítem de sí o no.** Mueve la **ubicación (b)** y fíjate en que la curva se traslada sin cambiar de forma; luego mueve la **discriminación (a)** y fíjate en que cambia la pendiente sin moverse de lugar. Arrastra sobre el gráfico para cambiar el $\theta$ de la persona y lee la probabilidad en grande.
+2. **Un ítem Likert de cinco opciones.** Pulsa *Muy polarizante*: las opciones intermedias casi desaparecen, porque sus curvas quedan bajas y apretadas. Pulsa *Ruidoso*: todas las curvas se aplanan y las barras se reparten. Mueve el $\theta$ y mira cómo cambia la probabilidad de cada opción.
+3. **El puente con ResIN.** Mueve el **centro del ítem** en la sección 2 y observa cómo las cinco medias se desplazan juntas sobre la recta: esa recta es lo que aproxima el eje $x$ de ResIN.
+4. **Solapamiento y correlación.** Pulsa *Vecinas* y luego *Opuestas*: con las curvas cerca, la zona gris (quienes eligen ambas respuestas) es grande y $\phi$ es positiva; al separarlas desaparece y $\phi$ es negativa. Sigue aumentando la distancia y mira el gráfico de abajo: la correlación negativa casi no cambia. Esa es la razón para descartar los enlaces negativos.
+
+## La curva característica
+
+En IRT se supone que cada persona tiene una posición $\theta$ en un rasgo latente, por ejemplo qué tan progresista es. La **curva característica** responde: *si una persona tiene esta posición $\theta$, ¿qué probabilidad tiene de elegir esta respuesta?* En el eje horizontal va $\theta$; en el vertical, una probabilidad entre 0 y 1. Cada respuesta tiene su propia curva.
+
+### Un ítem de sí o no
+
+En el modelo logístico de dos parámetros, la probabilidad de responder "de acuerdo" es:
+
+$$
+P(\theta) = \frac{1}{1 + e^{-a(\theta - b)}}
+$$
+
+- La **ubicación** $b$ es el punto de $\theta$ donde la probabilidad llega a 50%: una persona con $\theta = b$ está "en el límite". Con $b$ a la izquierda, basta estar apenas hacia ese lado para responder "de acuerdo" (casi todos lo respaldan); con $b$ a la derecha, solo las personas muy altas en el rasgo lo respaldan. Por ejemplo, con $\theta$ = progresismo, "Las personas deberían ser tratadas con igualdad ante la ley" tendría un $b$ muy bajo; "Se debería abolir la propiedad privada", uno muy alto. En evaluación educativa, donde nació IRT, $b$ se llama **dificultad**; en actitudes se prefiere hablar de ubicación, porque no hay respuestas difíciles sino posturas más o menos extremas.
+- La **discriminación** $a$ controla la pendiente: cuánto distingue el ítem entre personas cercanas en $\theta$.
+
+La ubicación **traslada** la curva sin cambiar su forma; la discriminación **cambia la pendiente** sin moverla de lugar (@fig-icc).
+
+![Curva característica de un ítem dicotómico. (a) Cambiar $b$ traslada la curva; (b) cambiar $a$ cambia su pendiente. Figura propia.](img_resin/fig_icc.png){#fig-icc width="100%"}
+
+### Un ítem Likert: el modelo graduado de Samejima
+
+Con varias opciones, cada una tiene su propia curva [@samejima1969]. En el modelo graduado hay cuatro umbrales $b_1 < b_2 < b_3 < b_4$ (uno entre cada par de opciones contiguas). La probabilidad de responder en la categoría $j$ o superior es una logística $P^*_j(\theta) = 1/(1 + e^{-a(\theta - b_j)})$, y la probabilidad de cada categoría es la diferencia entre dos de ellas: $P_j(\theta) = P^*_j(\theta) - P^*_{j+1}(\theta)$. Las opciones extremas tienen curvas en forma de S; las intermedias, curvas de campana (@fig-grm).
+
+![Curvas de categoría de un ítem de cinco opciones (modelo graduado, $a = 1{,}6$, umbrales separados por 0,9). Los rombos marcan la media $\mu$ de cada curva; abajo, las cinco medias sobre una recta, que es lo que aproxima el eje $x$ de ResIN. Figura propia.](img_resin/fig_grm.png){#fig-grm width="100%"}
+
+### La media $\mu$ de una curva
+
+La media es el **centro de gravedad** de la curva: un promedio ponderado de $\theta$, donde el peso de cada valor es la altura de la curva en ese punto:
+
+$$
+\mu = \frac{\int \theta\, f(\theta)\, d\theta}{\int f(\theta)\, d\theta}
+$$
+
+Si la población está repartida uniformemente a lo largo de $\theta$ (el supuesto de la demostración formal), $\mu$ es **la posición promedio de las personas que eligen esa respuesta**. Esa es la conexión con ResIN: el algoritmo ubica cada respuesta donde está la gente que la elige.
+
+- En las **curvas de campana** (opciones intermedias), $\mu$ queda prácticamente en el pico.
+- En las **curvas en S** (opciones extremas), la curva nunca baja a cero por un lado, así que su centro de gravedad depende de hasta dónde se mire el eje. En la @fig-grm, calculada entre $-4$ y $4$, las medias extremas quedan en $\pm 2{,}44$.
+
+::: {.callout-tip title="Nota didáctica"}
+En una población real, $\theta$ no se distribuye de forma uniforme: suele haber más gente al centro. Si además se pondera por esa distribución, el promedio de quienes eligen una respuesta extrema se acerca al centro, porque hay menos gente muy extrema. Esto ayuda a entender la "compresión" en los extremos. En la simulación del capítulo 7 se usó esta segunda versión (el $\theta$ promedio real de quienes eligieron cada respuesta) y la coordenada $x$ de ResIN correlacionó 0,96 con ella.
+:::
+
+### Curva característica y curva de información no son lo mismo
+
+La curva característica da una **probabilidad** (forma de S). La **curva de información** indica con cuánta **precisión** mide el ítem a una persona con un $\theta$ dado (forma de campana). Se calcula a partir de la pendiente de la curva característica; en el modelo de dos parámetros:
+
+$$
+I(\theta) = a^2\, P(\theta)\,\bigl(1 - P(\theta)\bigr)
+$$
+
+Su máximo está en $\theta = b$ (donde $P = 0{,}5$) y su altura depende de $a^2$: con $a = 1{,}5$ el máximo es $\approx 0{,}56$; con $a = 3$, 2,25. Un ítem más discriminante mide con más precisión, pero en una franja más angosta (@fig-info). La **información del test** es la suma de las informaciones de los ítems, y su inversa da el error estándar de medición: $EE(\theta) = 1/\sqrt{I(\theta)}$.
+
+![Curvas de información de tres ítems dicotómicos. Figura propia.](img_resin/fig_info.png){#fig-info width="70%"}
+
+ResIN usa la **media** de las curvas características, pero no estima nada parecido a la curva de información. Si el objetivo es evaluar o afinar la precisión de una escala, IRT es la herramienta adecuada.
+
+## La afirmación central
+
+La afirmación central del artículo es que **la coordenada *x* que ResIN asigna a un nodo corresponde a la media de la curva característica de esa respuesta en IRT** [@carpentras2024]. El argumento tiene tres eslabones.
+
+## Primer eslabón: la correlación mide el solapamiento de curvas
+
+Los autores reescriben los conteos de la fórmula de $\phi$ en términos de las curvas características, suponiendo una población distribuida uniformemente sobre $\theta$. El resultado es:
+
+$$
+\phi=\frac{I-b_1 b_2}{\sqrt{b_1 b_2\,(1-b_1)(1-b_2)}}
+$$
+
+con
+
+$$
+b_i=\int f_i(\theta)\,d\theta \qquad I=\int f_1(\theta)\,f_2(\theta)\,d\theta
+$$
+
+Aquí *b*~i~ es el área bajo la curva *i*, que equivale a la proporción de personas que eligen esa respuesta, e *I* es el **solapamiento** entre las dos curvas. La conclusión clave es que $\phi$ depende **linealmente** de *I*: mientras más se solapan dos curvas, mayor es la correlación entre esas respuestas [@carpentras2024].
+
+### Intuición: por qué la correlación mide el solapamiento
+
+Tomemos dos respuestas de ítems distintos, "Aborto: de acuerdo" ($f_1$) y "Armas: de acuerdo" ($f_2$).
+
+1. **Para una persona con un $\theta$ dado**, IRT supone *independencia local*: conocido $\theta$, las respuestas a distintos ítems son independientes. Entonces la probabilidad de elegir **ambas** es $f_1(\theta)\,f_2(\theta)$. Si en $\theta = 2$ las probabilidades son 0,8 y 0,7, el 56% de las personas con $\theta = 2$ elegirá ambas.
+2. **Para toda la población**, se suma ese producto a lo largo de $\theta$: el solapamiento $I$ es la proporción de personas que eligen ambas respuestas, exactamente lo que cuenta $n_{11}$ en la tabla de $\phi$.
+3. **La correlación compara ese solapamiento con lo esperable por azar.** Si las respuestas no tuvieran relación, la proporción que elige ambas sería $b_1 b_2$, el producto de sus popularidades. El numerador de $\phi$ es "cuántos eligen ambas" menos "cuántos las elegirían por azar"; el denominador solo ajusta la escala.
+
+Visualmente (@fig-solap): curvas que se superponen dan correlación positiva; curvas en zonas opuestas, negativa; y la correlación negativa casi no cambia aunque las curvas se alejen mucho más.
+
+![Solapamiento entre dos curvas ilustrativas de ítems distintos. La zona gris es la proporción de personas que elige ambas respuestas. (a) Curvas vecinas: el solapamiento supera al azar y $\phi > 0$. (b) Curvas opuestas: $\phi < 0$. (c) $\phi$ según la distancia entre medias: baja con claridad mientras es positiva y se aplana cuando es negativa. Figura propia, población uniforme.](img_resin/fig_solapamiento.png){#fig-solap width="100%"}
+
+::: {.callout-tip title="Nota didáctica"}
+¿Es esto una especie de comunalidad? La intuición se parece: en ambos casos lo que dos variables comparten se explica por el mismo rasgo latente (en análisis factorial de un factor, $r_{ij} = \lambda_i \lambda_j$). Pero la comunalidad ($h^2$) es una propiedad de **un ítem**: cuánto de su varianza explica el factor. El solapamiento es una propiedad de **un par de respuestas**: cuánto comparten la misma zona del rasgo. Dos respuestas pueden depender muchísimo de $\theta$ y no solaparse nada si viven en extremos opuestos; su correlación sería negativa. El solapamiento mide un parecido de **ubicación**, no de varianza explicada.
+:::
+
+## Segundo eslabón: el solapamiento depende de la distancia
+
+Si se supone que las curvas tienen forma gaussiana, el solapamiento toma esta forma:
+
+$$
+I=K_1\,e^{-\Delta^2/K_2} \qquad \Delta=\mu_1-\mu_2
+$$
+
+donde $\Delta$ es la distancia entre las medias de las dos curvas y *K*~1~, *K*~2~ dependen solo de sus desviaciones estándar [@carpentras2024]. Combinando ambos eslabones, la correlación entre dos respuestas es una función decreciente de la distancia entre sus posiciones latentes.
+
+Esta función tiene una forma reveladora:
+
+- **Cuando la correlación es positiva**, la relación con la distancia es aproximadamente **lineal**. Pasar de $\Delta$ = 1 a $\Delta$ = 1,5 baja la correlación en unos 0,2, y pasar de 1,5 a 2 la baja en otro tanto. Diferencias en correlación reflejan bien diferencias en posición.
+- **Cuando la correlación es negativa**, la curva se **aplana**. Pasar de $\Delta$ = 3 a $\Delta$ = 5, un salto cuatro veces mayor, baja la correlación en poco más de 0,1. Una correlación de $-$0,35 puede corresponder tanto a una distancia de 5 como de 7.
+
+Esto justifica el paso 5 del procedimiento: como las correlaciones negativas casi no distinguen entre distancias, descartarlas para ubicar los nodos implica perder muy poca información [@carpentras2024].
+
+::: {.callout-tip title="Nota didáctica"}
+Una analogía: imagina que debes ubicar ciudades en un mapa sabiendo solo cuánto se parecen sus climas. Entre ciudades cercanas, el parecido baja de forma regular con la distancia y te sirve para ubicarlas. Pero entre ciudades muy lejanas, el clima es "muy distinto" tanto a 3.000 como a 5.000 km, y esa información ya no ayuda. Por eso el método se apoya en los parecidos (correlaciones positivas) y no en las diferencias extremas (negativas).
+:::
+
+## Tercer eslabón: el equilibrio de fuerzas recupera la media
+
+Falta mostrar que el algoritmo de fuerzas ubica cada nodo cerca de la media de su curva. Los autores estudian un caso simplificado: todos los nodos están fijos en su posición "correcta" (su $\mu$) salvo uno, solo actúan fuerzas de atracción y la correlación se aproxima como proporcional a la distancia entre medias. Resolviendo numéricamente el equilibrio en 1.000 configuraciones aleatorias, la posición final del nodo libre correlaciona **r = 0,994** con la media verdadera de su curva [@carpentras2024].
+
+El resultado muestra una "compresión" en los extremos: el intervalo [0, 1] se mapea en [0,2, 0,8]. Se debe a que la simplificación ignora la repulsión, que en el método completo sí actúa [@carpentras2024].
+
+## Validación con datos simulados
+
+Para relajar los supuestos (curvas gaussianas, población uniforme), los autores generaron datos con el **modelo graduado de Samejima**, donde las curvas varían en amplitud, dispersión y forma, para una población con distribución normal. La correlación entre la coordenada *x* de ResIN y la media de las curvas fue alta en todas las configuraciones probadas [@carpentras2024]:
+
+- 5 ítems $\times$ 5 niveles: 0,96
+- 10 ítems $\times$ 5 niveles: 0,95
+- 20 ítems $\times$ 5 niveles: 0,96
+- 10 ítems $\times$ 10 niveles: 0,95
+- 5 ítems $\times$ 10 niveles: 0,95
+
+## Validación con datos reales
+
+Con datos de *N* = 402 estadounidenses que respondieron 8 ítems políticos de 5 niveles (40 nodos), los autores compararon las coordenadas *x* de ResIN con las medias de las curvas estimadas independientemente con un modelo graduado de IRT (paquete `ltm` de R). La correlación fue **r = 0,97** ($p < 10^{-27}$) [@carpentras2024].
+
+Dos controles descartan que sea casualidad:
+
+- **Estabilidad.** El algoritmo de fuerzas tiene un componente aleatorio. Al ejecutarlo 50 veces sobre la misma red, las coordenadas *x* de las distintas corridas correlacionaron en promedio 0,99985 [@carpentras2024].
+- **Azar.** Un "método caótico" que ubica los nodos al azar obtuvo un R$^2$ promedio de 0,03 en 100 repeticiones, y en un millón de ensayos nunca superó una correlación de 0,95 [@carpentras2024].
+
+## Comparación con otros métodos
+
+**Frente al escalamiento multidimensional (MDS).** Con datos simulados unidimensionales, la solución bidimensional del MDS aparece **curvada**, como si hubiera una segunda dimensión que en realidad no existe, y además no ofrece estructura de red. ResIN conserva una estructura esencialmente unidimensional. Con los datos reales, la correlación con las medias de IRT fue 0,976 para ResIN y 0,941 para MDS. En 100 simulaciones con parámetros aleatorios, ResIN quedó más cerca de IRT que el MDS en el 98% de los casos [@carpentras2024].
+
+**Frente al BNA clásico.** Con los mismos datos políticos, la red BNA de 8 nodos no permite ver la separación entre el clúster demócrata y el republicano ni la asimetría de las respuestas moderadas. ResIN sí la muestra, sin usar la variable de identificación partidaria [@carpentras2024].
+
+**Frente a IRT.** ResIN no pretende reemplazarla. IRT contiene más información, porque estima la curva completa de cada respuesta y no solo su posición, y permite explorar mejor el detalle de cada opción. ResIN, en cambio, entrega de un vistazo la estructura del sistema completo y su organización en grupos. Los autores lo presentan como un complemento, no como un sustituto, del BNA y de IRT [@carpentras2024].
+
+::: {.callout-tip title="Nota didáctica"}
+En una frase: ResIN es un BNA a nivel de respuestas cuya geometría resulta ser, aproximadamente, la de un modelo IRT. Hereda la lectura rápida y visual de las redes y, además, la interpretación de las distancias como posiciones en un rasgo latente.
+:::
+
+# Cómo leer un mapa ResIN
+
+## Un ejemplo para mirar
+
+::: {.callout-note title="Ejemplo propio"}
+La figura es una simulación hecha para esta guía con el procedimiento del capítulo 4, implementado en Python. Se generaron 1.500 personas con una posición latente $\theta$ y cinco ítems políticos de cinco niveles con un modelo graduado. Se agregó un sexto ítem, "Me gusta la música country" (cuadrados), con una asimetría deliberada: las personas claramente de derecha ($\theta$ > 0,6) eligen casi siempre "++", y el resto responde al azar.
+:::
+
+![Red ResIN simulada. Círculos: ítems políticos. Cuadrados: ítem asimétrico de música country. El tono indica el nivel de respuesta, de negro ($-{-}$) a blanco (++). El grosor de las líneas es proporcional al peso del enlace.](img_resin/fig_resin_simulada.png){#fig-red width=\"95%\"}
+
+En esta simulación, la coordenada *x* de los nodos correlacionó 0,96 con el $\theta$ promedio de quienes eligieron cada respuesta, una cifra del mismo orden que las del capítulo 6.
+
+## Qué mirar, en orden
+
+**1. El eje *x*.** Es la dimensión latente principal del sistema. En los datos políticos de EE. UU. coincide con el eje liberal-conservador o demócrata-republicano [@carpentras2024; @chen2025]. En la figura van de las respuestas "$-{-}$" a la izquierda a las "++" a la derecha. La distancia horizontal entre dos respuestas aproxima su distancia en el rasgo latente. Recuerda que el sentido izquierda-derecha es arbitrario salvo que se fije un nodo ancla.
+
+**2. Los clústeres.** Grupos de nodos cercanos y densamente conectados son conjuntos de respuestas que la gente tiende a elegir juntas [@carpentras2024]. En la figura hay dos bloques claros, uno con las respuestas "$-$" y "$-{-}$" y otro con las "+" y "++", separados por una franja de respuestas neutrales.
+
+**3. Dónde caen las respuestas intermedias.** Los neutrales y moderados son a menudo lo más interesante. ¿Quedan al medio, se pegan a un polo o forman su propio grupo? En los datos reales de EE. UU., todas las respuestas neutrales y varias moderadas quedaron en el clúster republicano (ver capítulo 10).
+
+**4. Qué respuestas están "fuera de lugar".** Mira el ítem de música country. La respuesta "++" está metida en el bloque de la derecha, porque ese grupo la elige de forma consistente. Las otras cuatro respuestas (+, 0, $-$, $-{-}$) quedaron **todas** en la mitad izquierda, sin orden entre ellas, porque las elige gente de todo el espectro no-derechista al azar. Esa es exactamente la asimetría que el BNA clásico esconde detrás de una correlación positiva [@carpentras2024]. Es el caso inverso del ejemplo del *latte* del artículo original, donde demócratas y republicanos tienen una preferencia definida y los independientes no [@carpentras2024].
+
+**5. La forma global.** Un sistema muy polarizado se "estira" a lo largo del eje *x*. Un sistema poco estructurado se ve como una nube redonda. @chen2025 convierten esa intuición en una métrica, la linearización (capítulo 8).
+
+**6. El color.** En las aplicaciones reales se suele colorear cada nodo según el promedio de una covariable entre quienes eligieron esa respuesta, por ejemplo la identificación partidaria en una escala de 1 a 7 [@chen2025]. Eso permite ver si el eje *x* coincide con la variable de interés sin haberla usado para construir la red.
+
+## Dos lecturas complementarias
+
+@carpentras2024 proponen dos maneras de interpretar un mapa ResIN, que se pueden usar a la vez:
+
+- **Lectura latente.** Supone un constructo latente y lee la posición en el eje *x* como un valor de ese constructo, por ejemplo el espectro izquierda-derecha. Permite cuantificar qué tan extrema es cada actitud en una sociedad.
+- **Lectura de red.** No supone ningún constructo latente: solo usa la idea de correlación. Las actitudes que suelen elegirse juntas aparecen cerca y unidas por enlaces fuertes. Permite ver qué actitudes forman conjuntos compartidos en la población y cuáles hacen de puente entre grupos.
+
+Los autores agregan que el algoritmo no exige que los datos sean ordinales, por lo que en principio podría combinar ítems nominales y ordinales. Y resumen la relación entre los tres métodos con una imagen: BNA, ResIN e IRT son como el microscopio, la vista normal y el telescopio. Cada uno muestra fenómenos de un nivel de análisis que con los otros serían invisibles o muy difíciles de encontrar [@carpentras2024].
+
+::: {.callout-tip title="Nota didáctica"}
+La metáfora del artículo no aclara qué método corresponde a cada instrumento. Lo importante es la idea: no compiten, sino que miran el mismo sistema a distintas escalas.
+:::
+
+## Precauciones al interpretar
+
+- **El eje *y* es secundario.** Recoge la variación restante una vez extraída la dimensión principal. Puede reflejar una segunda dimensión real, pero no conviene interpretarlo con la misma confianza que el eje *x*. Las fuentes validan el eje *x* frente a IRT, no el eje *y*.
+- **Los extremos pueden comprimirse.** El modelo simplificado mostró que las posiciones extremas tienden a "apretarse" hacia el centro [@carpentras2024].
+- **La ausencia de un enlace no es una relación negativa.** Puede significar que la correlación era negativa y se recortó, o que no era significativa y se podó.
+- **El dibujo es una herramienta, no un resultado final.** La inspección visual es un buen punto de partida, pero un estudio completo debe calcular métricas y estimar su confiabilidad, por ejemplo con *bootstrap* [@carpentras_bnt; @warncke2026].
+
+
+## Qué es la dimensión principal y de qué depende
+
+La dimensión principal **no es una variable** de la base de datos. Es una dimensión latente que emerge del patrón de qué respuestas elige la misma gente: técnicamente, **la dirección en que más se estira la red de respuestas**. Detrás suele haber un rasgo de las personas, como la ideología, pero ResIN no lo mide directamente: lo infiere por cómo se agrupan las respuestas.
+
+Depende de tres cosas:
+
+1. **Qué ítems se incluyen.** Es lo más importante. Con solo preguntas económicas, la dimensión principal probablemente será izquierda-derecha económica; con preguntas valóricas, conservador-progresista moral; si se mezclan, gana la división que organice más respuestas.
+2. **La población.** Los mismos ítems pueden ordenarse distinto en EE. UU. y en Chile, o en 2000 y en 2020.
+3. **Qué tan estructurado está el sistema.** Si las respuestas no se ordenan en ninguna dirección, la red sale redonda y el eje $x$ significa poco (linearización cercana a 1).
+
+Como no viene con etiqueta, se interpreta de dos maneras: **mirando los extremos** (qué respuestas quedan a cada lado) y **validándola con variables externas** que no se usaron para construir la red, por ejemplo coloreando los nodos según la identificación partidaria promedio.
+
+Aunque no es una variable de entrada, **se puede convertir en una**: el paquete da a cada persona un puntaje (`raw_x`, `heur_x` o `eb_x`) que puede agregarse a la base y usarse en otros análisis, de forma parecida a guardar puntajes factoriales.
+
+# Las medidas que se obtienen de una red ResIN
+
+Una red ResIN se puede analizar en cuatro niveles: el sistema completo, cada actitud (nodo), cada enlace y cada persona. Este capítulo recorre las medidas propuestas por @chen2025 y las que calcula el paquete de R [@warncke2026].
+
+## Nivel de sistema: restricción y polarización
+
+@chen2025 proponen dos métricas globales.
+
+**Densidad de enlaces (*D*), una medida de restricción.** Siguiendo la idea de Converse, un sistema muy restringido tiene más posiciones entrelazadas, es decir, más pares de actitudes unidas por enlaces fuertes. La densidad es la suma de los pesos de los enlaces dividida por el número de enlaces posibles entre respuestas de **temas distintos**:
+
+$$
+D=\frac{\sum_{e\in E} W_e}{\sum_{m\in K} L_m\left(\sum_{n\in K,\,n\neq m} L_n\right)}
+$$
+
+donde *K* es el conjunto de temas, *L*~k~ el número de opciones del tema *k* y *W*~e~ el peso del enlace *e*. También se puede calcular para un **subgrafo**, por ejemplo el de los nodos republicanos (respuestas elegidas sobre todo por personas que se inclinan hacia ese partido) o el de los demócratas, lo que permite comparar la cohesión de cada bando [@chen2025].
+
+**Linearización (*E*), una medida de polarización.** Mide cuánto se "aplasta" la red sobre una sola dimensión ideológica dominante. Es el cociente entre la extensión de los nodos en el eje *x* y su extensión en el eje *y*:
+
+$$
+E=\frac{X_{\max}-X_{\min}}{Y_{\max}-Y_{\min}}
+$$
+
+En un sistema muy polarizado, conocer la posición de alguien en una sola dimensión predice bien sus posiciones en muchos temas, y la red se ve alargada y plana [@chen2025].
+
+Los autores lo verifican con una simulación. Generan datos a partir de un modelo IRT totalmente polarizado y los mezclan con un modelo aleatorio según un parámetro de aleatoriedad *r*. Con *r* = 0 la red queda estirada y plana, con linearización alta. Al subir *r* se pliega en forma ovalada, y con *r* = 1 (puro azar) se vuelve circular, con una linearización cercana a 1 [@chen2025].
+
+::: {.callout-note title="Ejemplo propio"}
+En la red simulada del capítulo 7, la linearización es de aproximadamente 5,3 y la densidad de enlaces de aproximadamente 0,024. Estas cifras sirven solo para darse una idea del orden de magnitud: dependen del número de ítems, de niveles y de la estructura simulada.
+:::
+
+## Nivel de actitud: anclas y puentes
+
+En el BNA clásico, cuando todos los caminos más cortos entre nodos son directos, la fuerza y la cercanía resultan equivalentes y la intermediación vale cero. ResIN separa estas medidas y permite distinguir dos papeles estructurales [@chen2025]:
+
+**Anclas ideológicas, con la centralidad de fuerza (*strength*).** Es la suma de los pesos de los enlaces de un nodo. Calculada dentro de cada comunidad partidaria, identifica qué posturas funcionan como centro de gravedad de cada bando [@chen2025].
+
+**Puentes actitudinales, con la intermediación (*betweenness*) y la cercanía (*closeness*).** La intermediación cuenta cuántas veces un nodo aparece en el camino más corto entre otros dos. Como en ResIN un peso mayor indica más asociación, la longitud de cada enlace se calcula como el **inverso** de su peso. La cercanía es el inverso de la distancia total desde un nodo a todos los demás. Los nodos con valores altos en ambas conectan comunidades separadas y son el terreno común con más potencial para reducir la polarización [@chen2025].
+
+::: {.callout-tip title="Nota didáctica"}
+Sobre el *closeness*, cuidado con la palabra "cercanía": aquí se refiere a distancias **dentro de la red**, medidas por caminos de enlaces, no a la distancia geométrica en el plano. Normalmente ambas van de la mano, pero no son lo mismo.
+:::
+
+## Lo que calcula el paquete de R
+
+El paquete `ResIN` organiza sus resultados en varios niveles [@warncke2026]:
+
+- **Nodos** (`ResIN_nodeframe`): fuerza, cercanía, intermediación e influencia esperada (*expected influence*), además de las coordenadas *x* e *y*, los promedios de covariables por nodo y la pertenencia a clústeres.
+- **Enlaces** (`ResIN_edgelist`): peso de cada enlace e intermediación de enlaces (*edge betweenness*).
+- **Grafo** (`graph_stats`): densidad de enlaces y linearización, coeficiente de agrupamiento global, longitud media de los caminos, diámetro de la red y estadísticos de centralización.
+- **Comunidades**: detección de clústeres con los algoritmos de `igraph`, como *leading eigenvector*, *fast greedy* o *edge betweenness*, y probabilidades individuales de pertenencia a cada clúster.
+
+Los autores advierten que distintos algoritmos de detección de comunidades pueden repartir los nodos de forma algo diferente, aunque suelen coincidir en la estructura sustantiva [@warncke2026].
+
+## Nivel individual: puntajes para cada persona
+
+ResIN también ubica a las **personas** en el espacio latente. Hay tres tipos de puntajes [@warncke2026]:
+
+- **Puntaje bruto** (`raw_x`, `raw_y`): el promedio de las coordenadas de todas las respuestas que eligió la persona.
+
+$$
+\hat{x}_l=\frac{1}{|S_l|}\sum_{j\in S_l} x_j
+$$
+
+- **Puntaje heurístico** (`heur_x`): pondera los promedios de los nodos según su popularidad relativa.
+- **Puntaje bayesiano empírico** (`eb_x`): aplica una contracción (*shrinkage*) que penaliza tanto las estimaciones basadas en pocas respuestas como las demasiado extremas.
+
+Los autores recomiendan los dos últimos cuando la popularidad de las respuestas es muy desigual o cuando hay muchos datos faltantes [@warncke2026].
+
+El paquete permite además construir una **red multimodal**, en la que las personas aparecen como nodos junto a las respuestas: las respuestas quedan fijas y las personas se ubican según el equilibrio de fuerzas [@warncke2026].
+
+## Incertidumbre: bootstrap
+
+Como cualquier estimación, una red ResIN tiene error muestral. El paquete incluye tres funciones para remuestrear: `ResIN_boots_prepare()` define qué se remuestrea y cuántas veces, `ResIN_boots_execute()` ejecuta las estimaciones, con opción de cómputo en paralelo, y `ResIN_boots_extract()` recupera la medida que interesa, por ejemplo las coordenadas *x* de cada repetición [@warncke2026]. @chen2025 usan una variante: repiten el análisis 200 veces con submuestras del 80% de los datos e informan rangos intercuartílicos.
+
+
+# Aplicación 1: por qué los antivacunas atraen a los indecisos
+
+**Fuente:** Carpentras, Lüders y Quayle (2022), *Scientific Reports*.
+
+## La paradoja
+
+Las vacunas salvan millones de vidas, las recomiendan los expertos, la mayoría confía en ellas y se promueven con campañas costosas. Aun así, las personas con actitudes neutrales se dejan persuadir más por quienes están contra las vacunas que por quienes están a favor. ¿Por qué? [@carpentras2022].
+
+## Datos y método
+
+Los autores usaron el *Wellcome Global Monitor* 2018, con datos de 144 países y 149.014 personas. En ese trabajo todavía no hablan de "ResIN": lo describen como una versión modificada del BNA, que luego se formalizó con ese nombre [@carpentras2024]. Lo central ya está presente: cada opción de respuesta es un nodo en un espacio de opiniones construido con un algoritmo de fuerzas.
+
+## Hallazgos
+
+- **Aislamiento de la confianza fuerte.** En el espacio de opiniones, las respuestas de confianza fuerte en las vacunas quedan casi aisladas del resto del sistema. Las neutrales, en cambio, quedan más cerca de la desconfianza. Como la cercanía en este espacio funciona como indicador de influencia social, ese aislamiento explica la paradoja [@carpentras2022].
+- **Evidencia probabilística.** Solo el 10% de las personas con al menos una actitud fuertemente provacunas tiene también alguna actitud neutral, frente al 16% de quienes tienen al menos una actitud fuertemente antivacunas [@carpentras2022].
+- **Simulaciones.** Alimentaron cinco modelos de influencia social con los datos de cada país: el de Deffuant, tres variantes del de Hegselmann-Krause y el de Axelrod. Todos predicen que, a mayor aislamiento de las actitudes provacunas, más crece la población escéptica [@carpentras2022].
+- **Comprobación con datos reales.** Los países con mayor aislamiento en 2018 tuvieron caídas en la cobertura de la segunda dosis contra el sarampión entre 2018 y 2019 (r = $-$0,31; *p* = 0,001; 108 países). El aislamiento también se asoció con aumentos de la desconfianza (r = 0,32; *p* < 0,05) [@carpentras2022].
+- **Implicancia práctica.** En una simulación, una intervención dirigida a las personas con actitudes **débilmente** provacunas, para que funcionen como puente con los neutrales, redujo el aislamiento en un 52% [@carpentras2022].
+
+## Qué aportó el enfoque
+
+Un análisis que resume cada pregunta en un puntaje habría mostrado que la mayoría confía en las vacunas y nada más. Al tratar cada nivel de respuesta como un nodo, apareció la **forma** del sistema: un polo provacunas compacto y separado, y un polo escéptico que se conecta con los indecisos. A partir de esa forma se pudo definir el parámetro de aislamiento actitudinal y mostrar que predice dinámicas de opinión y conductas reales [@carpentras2022].
+
+# Aplicación 2: las redes de actitudes como realidades intergrupales
+
+**Fuente:** Lüders, Carpentras y Quayle (2024), *British Journal of Social Psychology*. Se trabajó con el preprint.
+
+## La pregunta
+
+¿Cómo se relacionan la organización de las actitudes **entre** las personas, es decir, la estructura de la red, con las representaciones de esas actitudes **dentro** de cada persona, como la identidad partidaria o los juicios sobre otros? [@luders2024].
+
+## Datos
+
+- Una muestra de conveniencia de trabajadores de plataformas en línea de EE. UU. (*N* = 396 tras depuración) que respondió ocho ítems sobre temas polarizantes: aborto, redistribución, inmigración, gasto social, matrimonio igualitario, medio ambiente, control de armas y ayuda a la población afroamericana.
+- La encuesta representativa ANES 2020 (*N* = 8.280), para replicar.
+- Un estudio de viñetas en que los participantes juzgaban a personas desconocidas a partir de una sola actitud.
+
+[@luders2024]
+
+## Hallazgos
+
+- **Dos sistemas partidarios.** La red se dividió inductivamente en dos clústeres que corresponden a las posiciones demócrata y republicana.
+- **Red e identidad coinciden.** La posición de cada persona en la red correlacionó fuertemente con su identificación partidaria y con su sesgo afectivo a favor del propio grupo (r > 0,70 en ambas muestras).
+- **Las actitudes comunican identidad.** En las viñetas, los participantes clasificaron a desconocidos como demócratas o republicanos a partir de **una sola** actitud con gran precisión (r = 0,90). Además, evaluaron peor a los otros mientras más lejos estaba la actitud observada de su propia posición en la red (r = 0,49).
+
+[@luders2024]
+
+## La asimetría partidaria
+
+El hallazgo más llamativo es que los dos sistemas **no son espejos**. Los demócratas forman un clúster más compacto en torno a posiciones extremas. El clúster republicano tolera un abanico más amplio, que incluye posiciones moderadas o neutrales [@luders2024].
+
+El artículo metodológico, con los mismos datos, lo detalla: el clúster republicano agrupó no solo las respuestas conservadoras, sino **todas** las neutrales y tres respuestas moderadas que, bajo un supuesto de simetría, se esperarían del lado demócrata. Por ejemplo, "El aborto debería ser ilegal: algo en desacuerdo" o "Las parejas del mismo sexo deberían poder casarse legalmente: algo de acuerdo" [@carpentras2024]. La interpretación de los autores es identitaria: tener posturas claras y fuertes en estos temas sería central para ser demócrata, mientras que el republicanismo abarca un rango más amplio.
+
+Los autores proponen dos lecturas. Una optimista: esos espacios moderados podrían ser terreno de negociación. Otra pesimista: si las posturas neutrales están incrustadas en la red de un bando, podrían ser arrastradas hacia su extremo y el centro podría desaparecer [@luders2024].
+
+## Qué aportó ResIN
+
+- Encontró los grupos y sus asimetrías **sin** clasificar las actitudes de antemano y sin suponer escalas simétricas ni de intervalo.
+- Ubicó a las personas en un **continuo**, sin forzarlas a pertenecer a un grupo u otro: alguien puede estar en la periferia de un clúster o entre dos.
+- En las hipótesis sobre identidad, los puntajes promedio convencionales dieron resultados parecidos. Pero en la predicción de las evaluaciones afectivas hacia otros, la distancia en la red ResIN funcionó mejor que el enfoque convencional.
+
+[@luders2024]
+
+# Aplicación 3: el "huevo roto" de la polarización en EE. UU.
+
+**Fuente:** Chen, Speer, de Bruin, Carpentras y Warncke (2025), *Network Science*.
+
+## La pregunta
+
+El BNA ha sido muy útil para estudiar la restricción de los sistemas de creencias, pero le cuesta representar divisiones con lógica espacial, como el eje izquierda-derecha. Los autores sostienen que ResIN, al ubicar las creencias en un espacio ideológico latente, mide mejor la polarización ideológica [@chen2025].
+
+## Datos
+
+Seis olas de la *American National Election Studies* (ANES): 2000, 2004, 2008, 2012, 2016 y 2020. Se usaron cinco temas presentes en todas: gasto en servicios públicos, seguro de salud estatal, empleo e ingreso garantizados, ayuda a la población afroamericana y aborto [@chen2025]. Los resultados se compararon con un análisis BNA equivalente.
+
+## La imagen del huevo
+
+En el año 2000, la red era una masa difusa con respaldos partidarios mezclados. Con los años se fue quebrando en una estructura con una separación clara entre actitudes demócratas y republicanas, cada vez más alineada con el eje *x*. Los autores lo describen como la ruptura de un huevo: un sistema inicialmente amorfo, con forma de huevo, que se transforma en una sola dimensión ideológica polarizada [@chen2025].
+
+## Resultados a nivel de sistema
+
+- **Restricción.** La densidad de enlaces subió un 51,1% entre 2000 y 2020, de 0,032 a 0,049. El alza más rápida ocurrió entre 2016 y 2020 [@chen2025].
+- **Polarización.** La linearización también creció en el período, con el mayor salto entre 2016 y 2020. No se trata solo de más enlaces al azar: las posiciones se ordenaron de forma sistemática a lo largo del eje liberal-conservador [@chen2025].
+- **Asimetría partidaria.** El subgrafo demócrata fue menos denso que el republicano casi todo el período, salvo en 2020. El demócrata tuvo un primer máximo en 2004, cayó en 2008 y luego creció de forma sostenida. El republicano alcanzó su máximo en 2008 y desde entonces bajó [@chen2025].
+
+## Resultados a nivel de actitud
+
+- **Anclas.** En ambos partidos, las posturas sobre salud estatal y empleo garantizado se mantuvieron en el centro de sus clústeres. Entre los demócratas, el apoyo fuerte al aborto legal pasó de ser poco central a comienzos de los 2000 a ser, por amplio margen, la actitud más central en 2020. Entre los republicanos, el aborto nunca funcionó como ancla central [@chen2025].
+- **Puentes.** A lo largo de las dos décadas bajó la cercanía general y subió la intermediación de los pocos puentes que quedaban, a medida que desaparecían los vínculos entre bandos. En 2020, los mejores puentes eran posturas moderadas, más frecuentes entre independientes, sobre servicios públicos y salud. En temas como el aborto o la raza no quedaba terreno común [@chen2025].
+
+## Qué aportó ResIN
+
+El BNA mostró que los cinco temas se integraban cada vez más, pero no **cómo**: si eso era polarización en un eje o una red más densa sin dirección. ResIN mostró la dirección (el ordenamiento a lo largo de un eje), la asimetría entre partidos y el papel de cada postura concreta [@chen2025].
+
+
+# La Teoría de Redes de Creencias (BNT)
+
+**Fuente:** Carpentras, Lüders, Warncke, Capozzi, Musso y Morselli (s. f.), manuscrito de capítulo *Belief Network Theory: a measurement framework for complex identity belief systems*.
+
+## Por qué hacía falta una teoría
+
+ResIN se mostró útil en la práctica, pero carecía de una **teoría de medición**: una definición clara de qué objeto latente mide y de cómo ese objeto aparece en distintos tipos de datos. Sin ella es difícil acumular conocimiento y comparar resultados entre estudios, épocas o formatos [@carpentras_bnt]. La BNT busca llenar ese vacío para el estudio de lo que los autores llaman **sistemas complejos de creencias e identidad** (*complex identity belief systems*, CIBS).
+
+## Cuatro problemas que la teoría quiere resolver
+
+1. **P1, compatibilidad.** Las creencias se estudian con encuestas, experimentos, datos de redes sociales o prensa y simulaciones, y es difícil integrar o comparar resultados entre formatos.
+2. **P2, falta de una teoría de medición.** No está definido cuál es el objeto latente común a una respuesta de encuesta, un post o un retuit.
+3. **P3, complejidad de los datos.** Muchos enfoques simplifican de más, por ejemplo suponiendo simetría u ordinalidad rígida, y no pueden representar estructuras complejas.
+4. **P4, dependencia del contexto.** Las creencias no son variables aisladas: dependen del contexto social en que están insertas.
+
+[@carpentras_bnt]
+
+## Los cinco supuestos
+
+- **A1.** Cada persona sostiene un conjunto de creencias latentes.
+- **A2.** Las creencias varían entre personas.
+- **A3.** Cada persona puede estimar intuitivamente la **proximidad** entre creencias, es decir, qué tan relacionadas están, incluso si no las sostiene.
+- **A4.** Cuando se le obliga a elegir entre opciones fijas, como en una escala Likert, la persona elige la que representa una creencia que sostiene o, si no la hay, la más cercana.
+- **A5.** Cuando puede expresarse libremente sobre un tema, la persona expresa la creencia que sostiene.
+
+[@carpentras_bnt]
+
+## Creencias naturales y artificiales
+
+De los supuestos A4 y A5 se desprende una distinción útil. Una **creencia natural** existe con independencia de la medición y puede expresarse espontáneamente, por ejemplo en una conversación o un post. Una **creencia artificial** la construye la situación de medición. Si nadie piensa realmente "los impuestos ni deberían subir ni bajar", pero algunas personas eligen "neutral" porque es la opción más cercana a lo que piensan, esa respuesta es una creencia artificial [@carpentras_bnt].
+
+Esta distinción no equivale a la de creencias latentes y expresadas. Latente o expresada se refiere a si la creencia se puede observar y cómo. Natural o artificial se refiere a su estatus: si ya forma parte del sistema de creencias de la gente o es introducida desde fuera [@carpentras_bnt].
+
+## Tres redes
+
+La BNT define tres redes cuyos nodos son creencias naturales [@carpentras_bnt]:
+
+- **Red latente.** Los enlaces representan correlaciones a nivel poblacional entre creencias **sostenidas**, aunque no se expresen. Es el equivalente conceptual de ResIN. Si aparece un clúster, sus creencias tienden a sostenerse juntas, lo que puede indicar que se está formando un grupo.
+- **Red de expresión.** Los enlaces representan co-ocurrencias de creencias **expresadas públicamente**, aunque quien las expresa no las sostenga. Sirve cuando solo hay datos de expresión, como posts, y compararla con la red latente revela brechas entre lo que se piensa y lo que se dice, como el sesgo de deseabilidad social o la espiral del silencio.
+- **Red de percepción.** Los enlaces representan la proximidad que la gente **percibe** entre creencias (supuesto A3). Es el mapa que usamos para interpretar una afirmación nueva y ubicar a su autor en el propio grupo o en el otro. Alguien que nunca ha escuchado "la Tierra es un cubo" probablemente la percibirá como cercana al terraplanismo.
+
+Comparar las tres permite preguntas nuevas. Si hay un clúster en la red latente pero no en la de percepción, la gente todavía no se da cuenta de que se está formando un grupo. Los autores argumentan que, en la práctica, las tres redes tienden a parecerse, porque las personas buscan coherencia dentro de su grupo y diferenciarse de los otros. Por eso, bajo ciertas condiciones, una puede usarse como sustituto de otra [@carpentras_bnt].
+
+## Dos ejemplos
+
+**Simulación de red latente frente a red de expresión.** Los autores tomaron datos de la ANES como población sintética de creencias latentes y construyeron la red latente con ResIN. Luego simularon *N* personas que expresan cada creencia con probabilidad *p* y construyeron la red de expresión. Aun con *p* = 0,2, la red de expresión se parece mucho a la latente si *N* es grande. Esto justifica usar datos de expresión como aproximación [@carpentras_bnt].
+
+**Red de expresión con datos de Reddit.** Como demostración de factibilidad (no como estudio completo), extrajeron posts de 2018 y 2020 sobre bienestar social, derechos LGBTQ+, igualdad económica, inmigración y derechos reproductivos. Usaron un modelo de lenguaje para filtrar los posts relevantes y clasificar la postura de cada uno (a favor, en contra, neutral) y construyeron la red con ResIN. En 2018 había más conexión entre creencias demócratas y republicanas que en 2020, un patrón coherente con la polarización que @chen2025 observan con datos de encuesta [@carpentras_bnt].
+
+::: {.callout-tip title="Nota didáctica"}
+La BNT amplía el alcance de ResIN más allá de las encuestas. Si las creencias son el objeto latente y las respuestas, los posts o los juicios de proximidad son distintas formas de observarlas, entonces ResIN sirve para cualquier dato en que se pueda identificar qué creencias aparecen juntas. Ten en cuenta que el capítulo es un manuscrito y su versión final puede cambiar.
+:::
+
+# ResIN en la práctica: el paquete de R
+
+**Fuente:** Warncke, Carpentras, Lüders y Quayle (2026), tutorial del paquete `ResIN`.
+
+## Instalación
+
+Desde CRAN:
+
+```r
+install.packages("ResIN")
+library(ResIN)
+```
+
+La versión en desarrollo está en GitHub:
+
+```r
+devtools::install_github("pwarncke77/ResIN")
+```
+
+## Un primer análisis
+
+El paquete incluye los datos de @luders2024. El tutorial selecciona los ocho ítems centrales, les da nombres legibles y reemplaza las etiquetas Likert por símbolos cortos para que el gráfico sea más claro [@warncke2026]:
+
+```r
+library(dplyr)
+datos <- ResIN::BrJSocPsychol_2024
+
+items <- datos %>%
+  select(Q9_1, Q9_2, Q9_3, Q9_4,
+         Q9_5, Q9_6, Q9_7, Q9_8)
+
+colnames(items) <- c(
+  "legal_abort", "equalize_incomes",
+  "keep_immigrants", "welfare_spending",
+  "gay_marriage", "protect_environ",
+  "gun_control", "aid_blacks")
+
+items <- items %>%
+  mutate(across(everything(),
+    ~ recode(.,
+      "Strongly Agree" = "++",
+      "Somewhat Agree" = "+",
+      "Neutral" = "+/-",
+      "Somewhat Disagree" = "-",
+      "Strongly Disagree" = "--")))
+```
+
+El modelo básico, con un nodo ancla para fijar la orientación del eje:
+
+```r
+res <- ResIN(
+  df = items,
+  left_anchor = "legal_abort_++",
+  plot_whichstat = "choices",
+  response_levels = c("--", "-", "+/-",
+                      "+", "++"),
+  plot_title = "Mi primera red ResIN",
+  seed = 22)
+```
+
+`seed` fija la semilla del algoritmo de fuerzas para que el gráfico sea reproducible.
+
+## Qué devuelve
+
+El objeto resultante es una lista con siete elementos [@warncke2026]:
+
+- `ResIN_edgelist`: los enlaces con sus pesos y estadísticos.
+- `ResIN_nodeframe`: los nodos con sus coordenadas, centralidades y covariables.
+- `ResIN_ggplot`: el gráfico, construido con `ggplot2`.
+- `ResIN_scores`: los puntajes individuales (`raw_x`, `raw_y` y las variantes con *pooling*).
+- `graph_stats`: los estadísticos del grafo, incluidas la densidad de enlaces y la linearización.
+- `aux_objects`: resultados intermedios, como la matriz dummy y la matriz de adyacencia.
+- `multimodal_output`: la red multimodal, si se pidió con `multimodal = TRUE`.
+
+## Argumentos útiles
+
+- `node_vars`: qué columnas usar como ítems.
+- `node_covars` y `node_costats`: covariables que se resumen por nodo, por ejemplo `node_costats = "mean"` para colorear cada respuesta según la identificación partidaria promedio de quienes la eligieron.
+- `cor_method`: Pearson por defecto; `"tetrachoric"` como alternativa.
+- `weights`: ponderadores muestrales.
+- `remove_nonsignificant`, `remove_nonsignificant_method` (`"fdr"` para Benjamini-Hochberg) y `sign_threshold`: poda de enlaces.
+- `detect_clusters` y `cluster_method`: detección de comunidades (por defecto, *leading eigenvector*).
+- `network_stats`: activa o desactiva los estadísticos de red.
+- `ResIN_scores`: activa o desactiva los puntajes individuales.
+- `multimodal`: incluye a las personas como nodos.
+
+[@warncke2026]
+
+## La poda tiene costos
+
+Eliminar enlaces no significativos produce estructuras más simples y generalizables. Pero una poda demasiado agresiva puede **romper la interpretación espacial**. En el ejemplo del tutorial, con *p* < 0,05 la red queda más parsimoniosa, pero con *p* < 0,01 se divide en partes separadas, y su ubicación ya no refleja necesariamente la dimensión latente. Eso complica, por ejemplo, el análisis de los puentes [@warncke2026].
+
+## Bootstrap y exportación
+
+El remuestreo se hace en tres pasos: `ResIN_boots_prepare()`, `ResIN_boots_execute()` y `ResIN_boots_extract()` (ver la sección 8.5). Para seguir trabajando en otros programas, el tutorial describe funciones de conversión: `as.igraph()`, `as.qgraph()`, `as.network()`, `as.gephi()`, `as.networkx()` y una para Julia [@warncke2026].
+
+::: {.callout-tip title="Nota didáctica"}
+Los nombres de funciones y argumentos pueden cambiar entre versiones del paquete. Versiones anteriores de CRAN, por ejemplo, usaban `ResIN_to_gephi()`. Antes de usar un argumento, revisa la ayuda de tu versión con `?ResIN`. Para replicar el tutorial completo también sirven los datos y el código que descargaste en `dataverse_files.zip`.
+:::
+
+# Límites del método y cómo situarlo
+
+## Limitaciones que reconocen los autores
+
+- **Información negativa.** Al ignorar las correlaciones negativas en el posicionamiento se pierde algo de información, y las distancias son poco confiables cuando la relación es negativa. Los autores dejan abierta la posibilidad de adaptar el algoritmo de fuerzas para incorporarlas [@carpentras2024].
+- **Ítems de selección múltiple.** El método supone respuestas mutuamente excluyentes. Queda para trabajo futuro si puede aplicarse de forma confiable a preguntas en que se marca más de una opción [@carpentras2024].
+- **Menos información que IRT.** ResIN entrega la posición de cada respuesta, pero no la curva completa [@carpentras2024].
+- **Una teoría en construcción.** La BNT nace justamente porque el método carecía de una teoría de medición, lo que limitaba su capacidad de producir conocimiento acumulativo y comparable [@carpentras_bnt].
+
+A estas se suma una observación de esta guía: la validación empírica del artículo metodológico usa una muestra de conveniencia de EE. UU. reclutada en la plataforma Prolific [@carpentras2024], y las aplicaciones publicadas se concentran en EE. UU. y, en el caso de las vacunas, en datos globales. Hay poca evidencia todavía sobre otros contextos.
+
+## Precauciones prácticas
+
+::: {.callout-tip title="Nota didáctica"}
+Estas recomendaciones se desprenden de cómo funciona el método, no son reglas que enuncien las fuentes.
+:::
+
+- **Respuestas poco frecuentes.** Una opción que eligen muy pocas personas produce correlaciones inestables y puede quedar en lugares extraños. Conviene revisar las frecuencias antes de interpretar la posición de esos nodos y considerar los puntajes `heur_x` o `eb_x` para las personas.
+- **Número de nodos.** Con muchos ítems y muchos niveles, la red crece rápido (10 ítems de 7 niveles son 70 nodos) y se vuelve difícil de leer. Hay que equilibrar detalle y legibilidad.
+- **Aleatoriedad del layout.** Fija siempre la semilla y un nodo ancla, y verifica la estabilidad con bootstrap antes de interpretar detalles finos.
+- **El eje *y*.** Interprétalo con cautela (ver 7.4).
+
+## ResIN frente a otras técnicas
+
+- **Frente al BNA clásico.** Más información por par de ítems (25 enlaces en vez de 1 con dos ítems de cinco niveles), detección de asimetrías y no linealidades, y un espacio con significado latente. A cambio, más nodos [@carpentras2024].
+- **Frente a IRT y el análisis factorial.** IRT es más precisa para cada respuesta. ResIN no requiere especificar de antemano la forma de las curvas ni la dimensionalidad, y entrega una visión del sistema y de sus grupos de un vistazo [@carpentras2024].
+- **Frente al MDS.** Mayor fidelidad a IRT, sin la curvatura artificial, y con estructura de red [@carpentras2024].
+
+## ResIN frente al análisis de correspondencias múltiples
+
+::: {.callout-tip title="Nota didáctica"}
+Las fuentes comparan ResIN con BNA, IRT y MDS, pero **no** con el análisis de correspondencias múltiples (ACM). Esta sección es un análisis metodológico de la guía, no un resultado publicado.
+:::
+
+Ambos parten de lo mismo: el paquete codifica como dummies las opciones de respuesta, calcula asociaciones por pares y ubica cada respuesta en un espacio [@resin_cran]; el ACM también trabaja con una matriz de indicadores y ubica cada categoría. Ambos pueden ubicar a las personas y mostrar asimetrías, así que eso no decide la elección.
+
+**Razones para elegir ResIN:**
+
+- La pregunta es sobre **estructura de red**: anclas, puentes, cohesión de cada bando, comunidades. ResIN ofrece centralidad, intermediación, detección de comunidades y densidad por subgrafo; el ACM no tiene enlaces, solo distancias.
+- Se quieren ver las **conexiones**: en ResIN el enlace entre dos respuestas es visible e interpretable; en el ACM la cercanía en el plano es más difícil de leer, sobre todo para categorías mal representadas en esos ejes.
+- Se estudia **polarización o cambio en el tiempo**: hay métricas publicadas para comparar redes entre olas [@chen2025].
+- Interesa la **influencia social**: el espacio de ResIN se ha usado para alimentar modelos de dinámica de opinión [@carpentras2022].
+- Se quiere dialogar con la literatura de **redes de creencias** [@boutyline2017].
+- Posible ventaja, no demostrada: con datos ordinales unidimensionales el ACM suele producir el "efecto herradura" (efecto Guttman), un segundo eje curvado como función del primero. ResIN evitó esa curvatura frente al MDS, pero nadie lo ha probado frente al ACM.
+
+**Razones para quedarse con el ACM:**
+
+- Se quiere un **espacio multidimensional** con varios ejes y su inercia explicada; ResIN se lee en dos dimensiones y solo el eje $x$ está validado.
+- Es **determinista**; ResIN depende de un algoritmo con componente aleatorio.
+- Tiene **herramientas maduras**: contribuciones, cos$^2$, variables suplementarias, elipses de confianza.
+- El marco es el **espacio social** bourdieano.
+- Es más fácil de defender: ResIN es un método reciente con poca aplicación fuera de EE. UU.
+
+En síntesis: ResIN si la pregunta habla de **relaciones** (qué va con qué, quién conecta con quién); ACM si habla de **posiciones** en un espacio multidimensional. Correr ambos sobre los mismos datos es una buena estrategia, y una comparación sistemática con datos chilenos sería un aporte metodológico original.
+
+
+# Qué preguntas de investigación responde ResIN
+
+ResIN responde preguntas sobre la **estructura de un sistema de actitudes**: cómo se organizan las respuestas de una población, qué va con qué y qué forma tiene el conjunto. Se pueden distinguir cinco tipos.
+
+1. **Descriptivas: qué forma tiene el sistema.** ¿Las opiniones se organizan en un eje, en varios grupos o no tienen estructura? ¿Dónde quedan los neutrales y moderados? Ejemplo publicado: en EE. UU. todas las respuestas neutrales quedaban en el clúster republicano [@luders2024; @carpentras2024].
+2. **De asimetría entre grupos.** ¿Un grupo tiene posturas más definidas que otro? ¿Algún tema es central para un grupo e irrelevante para el otro? Ejemplo: el apoyo fuerte al aborto legal pasó a ser la postura más central del clúster demócrata, mientras que entre los republicanos el aborto nunca fue un ancla [@chen2025].
+3. **De cambio en el tiempo.** ¿Las posturas se alinean en un eje entre olas? ¿Qué bando se cohesionó más y cuándo? Ejemplo: el "huevo roto" [@chen2025].
+4. **De roles de las posturas.** ¿Qué posturas sostienen la cohesión de cada grupo (anclas) y cuáles conectan grupos opuestos (puentes)? Ejemplo: en 2020 los únicos puentes eran posturas moderadas sobre salud y servicios públicos [@chen2025].
+5. **De consecuencias.** ¿La posición en la red se asocia con identidad, juicios o conductas? ¿La forma del sistema predice cambios agregados? Ejemplos: el aislamiento de las posturas provacunas predijo caídas en la cobertura de vacunación [@carpentras2022]; la distancia en la red predijo el rechazo a quienes piensan distinto [@luders2024].
+
+**Lo que ResIN no responde bien:** preguntas **causales** (muestra qué va junto, no por qué); preguntas sobre **una sola variable** (necesita varios ítems de un mismo dominio); **medición psicométrica fina** (para validar escalas o estimar con precisión el rasgo individual, IRT o el análisis factorial son mejores); y **relaciones entre personas** (para eso está el análisis de redes sociales).
+
+**Una prueba rápida:** si la pregunta se puede formular como "¿cómo se organizan estas posturas en esta población y qué significa esa organización?", probablemente es una pregunta para ResIN.
+
+::: {.callout-tip title="Nota didáctica"}
+Ideas para Chile: ¿las opiniones sobre meritocracia, desigualdad y redistribución forman un solo eje o bloques distintos? ¿Quienes creen en la meritocracia tienen un sistema de creencias más cohesionado que quienes la critican? ¿El sistema de opiniones valóricas se polarizó entre olas de una encuesta, por ejemplo antes y después de 2019? ¿Qué posturas sobre desigualdad funcionan como puente entre izquierda y derecha? Antes de comparar olas conviene asegurar que los ítems y sus categorías sean equivalentes, porque cambiar el número de niveles altera el número de nodos y de enlaces posibles.
+:::
+
+# Glosario {.unnumbered}
+
+**Actitud.** Evaluación de una persona sobre un tema u objeto, como estar a favor del aborto legal o en contra de subir impuestos.
+
+**Ancla (nodo ancla).** Respuesta que se fija a un lado del eje *x* para que la orientación del mapa sea siempre la misma. En R: `left_anchor`.
+
+**Ancla ideológica.** Postura con alta centralidad de fuerza dentro de la comunidad de un grupo; funciona como su centro de gravedad [@chen2025].
+
+**Asimetría.** Situación en que los grupos no son imágenes en espejo; por ejemplo, un grupo tiene una postura clara sobre un tema y el otro no.
+
+**BNA (*Belief Network Analysis*).** Familia de métodos que representan creencias o ítems como nodos y sus correlaciones como enlaces.
+
+**BNT (*Belief Network Theory*).** Teoría de medición propuesta para ResIN; distingue redes latentes, de expresión y de percepción.
+
+**Bootstrap.** Remuestreo repetido de los datos para estimar la variabilidad de una red y de sus métricas.
+
+**Centralidad de fuerza (*strength*).** Suma de los pesos de los enlaces de un nodo.
+
+**Cercanía (*closeness*).** Inverso de la distancia total, por caminos de la red, desde un nodo a todos los demás.
+
+**Codificación dummy.** Transformación de un ítem con *J* opciones en *J* variables binarias (0/1).
+
+**Coeficiente $\phi$ (phi).** Correlación entre dos variables binarias; coincide con Pearson y Spearman en ese caso.
+
+**Creencia natural / artificial.** Natural: existe con independencia de la medición. Artificial: la produce la situación de medición, como elegir "neutral" por ser la opción menos lejana (BNT).
+
+**Curva característica.** En IRT, la probabilidad de elegir una opción de respuesta en función del rasgo latente $\theta$.
+
+**Densidad de enlaces (*D*).** Suma de los pesos de los enlaces sobre el número de enlaces posibles entre temas distintos; mide restricción [@chen2025].
+
+**Discriminación (a).** En IRT, la pendiente de la curva característica: cuánto distingue el ítem entre personas cercanas en el rasgo.
+
+**Fruchterman-Reingold.** Algoritmo de fuerzas que ubica los nodos: todos se repelen y los enlaces los atraen.
+
+**Independencia local.** Supuesto de IRT: conocido $\theta$, las respuestas a distintos ítems son independientes.
+
+**Información (curva de).** En IRT, la precisión con que un ítem mide a una persona con un $\theta$ dado; en el modelo de dos parámetros, $a^2 P(1-P)$.
+
+**Intermediación (*betweenness*).** Número de caminos más cortos entre otros nodos que pasan por un nodo dado.
+
+**IRT (Teoría de Respuesta al Ítem).** Familia de modelos psicométricos que relacionan las respuestas con un rasgo latente mediante curvas características.
+
+**Linearización (*E*).** Cociente entre la extensión de la red en el eje *x* y en el eje *y*; mide polarización [@chen2025].
+
+**MDS (escalamiento multidimensional).** Técnica que ubica objetos en un espacio de pocas dimensiones a partir de sus distancias.
+
+**Media de una curva ($\mu$).** Centro de gravedad de una curva característica; con población uniforme, la posición promedio de quienes eligen esa respuesta.
+
+**Poda.** Eliminación de enlaces no significativos.
+
+**Prueba $t$ de la correlación.** Prueba de significación del coeficiente de Pearson, $t = r\sqrt{n-2}/\sqrt{1-r^2}$, con $n-2$ grados de libertad.
+
+**Puente actitudinal.** Postura con alta intermediación y cercanía, que conecta comunidades separadas [@chen2025].
+
+**Red latente / de expresión / de percepción.** En la BNT: red de creencias sostenidas, de creencias expresadas públicamente y de proximidades percibidas entre creencias.
+
+**Restricción (*constraint*).** Grado en que las creencias de un sistema están conectadas, de modo que conocer unas permite predecir otras [@converse1964].
+
+**Rotación ortogonal.** Giro rígido que conserva distancias y ángulos; en ResIN se hace con PCA sobre las coordenadas de los nodos.
+
+**Solapamiento (*I*).** Área compartida por dos curvas características; la correlación $\phi$ depende linealmente de él [@carpentras2024].
+
+**Tasa de falsos descubrimientos (FDR).** Proporción esperada de enlaces falsos entre los conservados; se controla con el procedimiento de Benjamini-Hochberg.
+
+**Ubicación (b).** En IRT, el valor de $\theta$ donde la probabilidad de responder "de acuerdo" llega a 50%; en pruebas de habilidad se llama dificultad.
+
+# Preguntas de autoevaluación {.unnumbered}
+
+Intenta responder antes de leer las respuestas, que están al final de esta sección.
+
+1. ¿Cuál es la diferencia fundamental entre un nodo del BNA clásico y un nodo de ResIN?
+2. Con dos ítems de cuatro niveles cada uno, ¿cuántos enlaces posibles entre respuestas genera ResIN? ¿Y el BNA?
+3. ¿Por qué no se calculan correlaciones entre respuestas del mismo ítem?
+4. ¿Por qué da lo mismo usar Pearson, Spearman o $\phi$ en ResIN?
+5. Explica con tus palabras por qué descartar las correlaciones negativas casi no afecta la ubicación de los nodos.
+6. ¿Qué representa la coordenada *x* de un nodo según @carpentras2024? ¿Qué evidencia la respalda?
+7. ¿Por qué se rota la red con PCA? ¿Para qué sirve el nodo ancla?
+8. Da un ejemplo de asimetría que el BNA clásico esconde y explica cómo se vería en ResIN.
+9. ¿Qué miden la densidad de enlaces y la linearización? ¿Qué pasó con ambas en EE. UU. entre 2000 y 2020?
+10. ¿Qué distingue a un "ancla" de un "puente" en @chen2025?
+11. ¿Qué es el aislamiento actitudinal y por qué ayuda a explicar la atracción de los antivacunas?
+12. En la BNT, ¿qué diferencia hay entre la red latente y la red de expresión? ¿Para qué sirve compararlas?
+13. ¿Qué riesgo tiene podar la red con un umbral de significación muy exigente?
+
+14. ¿Entre qué variables se calculan las correlaciones de ResIN: entre los ítems originales o entre otra cosa?
+15. ¿Por qué la prueba de significación de un enlace usa una distribución $t$ de Student? ¿Qué cambia al usar FDR?
+16. ¿Qué diferencia hay entre la ubicación $b$ y la discriminación $a$ de una curva característica?
+17. ¿Qué es la media $\mu$ de una curva y por qué es difícil de definir para las opciones extremas?
+18. ¿Por qué la correlación entre dos respuestas se puede leer como un solapamiento de curvas?
+
+## Respuestas
+
+1. En el BNA un nodo es un **ítem** completo; en ResIN es una **opción de respuesta** de un ítem.
+2. ResIN: 4 $\times$ 4 = 16 enlaces posibles; el BNA: 1.
+3. Porque las respuestas de un mismo ítem son mutuamente excluyentes: su correlación negativa es un artefacto del formato y no informa sobre el sistema.
+4. Porque todas las variables son binarias (0/1), y en ese caso los tres coeficientes coinciden exactamente.
+5. Cuando la correlación es negativa, cambia muy poco aunque la distancia latente cambie mucho (la curva se aplana): una correlación de $-$0,35 puede corresponder a distancias de 5 o de 7. Contiene poca información sobre la posición. Las positivas, en cambio, varían casi linealmente con la distancia.
+6. La media de la curva característica de esa respuesta en IRT. La respaldan la derivación matemática ($\phi$ depende linealmente del solapamiento entre curvas), el modelo simplificado (r = 0,994), las simulaciones con el modelo graduado (r $\approx$ 0,95–0,96) y los datos reales (r = 0,97).
+7. El algoritmo de fuerzas entrega una orientación arbitraria; el PCA alinea la dirección de mayor varianza con el eje *x* sin alterar distancias. El ancla evita que el mapa salga en espejo entre corridas.
+8. Por ejemplo, la música country: la derecha tiene una preferencia clara y la izquierda no. En ResIN, la respuesta de gusto fuerte quedaría en el clúster de derecha, mientras que las demás respuestas quedarían dispersas y sin orden fuera de él. El BNA solo mostraría una correlación positiva.
+9. La densidad mide restricción (cuán entrelazadas están las posiciones); la linearización mide polarización (cuánto se aplasta el sistema sobre un eje). Ambas subieron entre 2000 y 2020, con el mayor salto entre 2016 y 2020; la densidad pasó de 0,032 a 0,049 (+51,1%).
+10. Un ancla tiene alta centralidad de fuerza dentro de su propia comunidad; un puente tiene alta intermediación y cercanía y conecta comunidades distintas.
+11. Es la separación de las actitudes fuertemente provacunas respecto del resto del sistema. Como los neutrales quedan más cerca de las posturas escépticas, están más expuestos a su influencia.
+12. La latente refleja creencias sostenidas; la de expresión, creencias expresadas públicamente. Compararlas revela brechas entre lo que se piensa y lo que se dice, y permite justificar el uso de datos de expresión como aproximación a la red latente.
+13. Puede fragmentar la red en partes desconectadas cuya ubicación ya no refleja la dimensión latente, lo que dificulta la interpretación espacial y el análisis de puentes.
+14. Entre las columnas 0/1 que resultan de dummificar cada opción de respuesta, y solo entre opciones de ítems distintos.
+15. Porque, si la correlación poblacional es cero, $r\sqrt{n-2}/\sqrt{1-r^2}$ sigue una $t$ con $n-2$ grados de libertad (el error estándar se estima con la muestra). FDR no cambia la prueba, sino cómo se comparan los valores $p$: controla la proporción de enlaces falsos entre los conservados.
+16. $b$ traslada la curva (dónde está el 50%); $a$ cambia su pendiente (cuánto distingue entre personas cercanas).
+17. Es el centro de gravedad de la curva, la posición promedio de quienes eligen la respuesta (con población uniforme). Las curvas extremas nunca bajan a cero por un lado, así que su media depende del rango de $\theta$ considerado.
+18. Por independencia local, la proporción que elige ambas respuestas es la integral del producto de sus curvas (el solapamiento); $\phi$ compara ese solapamiento con lo esperable por azar, $b_1 b_2$.
+
+# Referencias {.unnumbered}
+
+::: {#refs}
+:::

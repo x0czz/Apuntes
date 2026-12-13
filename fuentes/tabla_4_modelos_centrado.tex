@@ -1,0 +1,69 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,landscape,margin=1.6cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs,tabularx,array,makecell}
+\renewcommand{\tablename}{Tabla}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\textbf{Ejemplo:} diseño comparado de corte transversal repetido (diseño D): persona $i$ en país-año $t$ en país $j$.\\
+$Y_{itj}$ = apoyo a la redistribución (0--10). $X_{itj}$ = percepción de desigualdad (1--5).
+$\bar X_{tj}$ = media de la encuesta (país-año); $\bar X_{j}$ = media del país en todas sus rondas; $\bar X$ = gran media.\\[2pt]
+Modelo: $Y_{itj} = \gamma_{000} + \gamma_{100}\,X^{(1)}_{itj} + \gamma_{010}\,X^{(2)}_{tj} + \gamma_{001}\,X^{(3)}_{j} + u_{0j} + r_{0tj} + e_{itj}$. \;
+Efectos verdaderos (ilustrativos): $\gamma_w = 0.40$, $\gamma_{b2} = 0.60$, $\gamma_{b3} = 1.10$.
+
+\vspace{6pt}
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\caption{Cuatro combinaciones de centrado: construcción de las variables, coeficiente esperado e interpretación (valores ilustrativos).}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}YYY@{}}
+\toprule
+Modelo & N1: persona ($\gamma_{100}$) & N2: país-año ($\gamma_{010}$) & N3: país ($\gamma_{001}$) \\
+\midrule
+\textbf{M1: CWC1/CWC2}\newline\footnotesize efectos específicos &
+$X_{itj}-\bar X_{tj}$ \; $\Rightarrow\ \gamma_w = 0.40$\newline
+\textbf{Within.} En una misma encuesta, quien percibe 1 punto más de desigualdad que el promedio de su país-año apoya 0.40 puntos más la redistribución. &
+$\bar X_{tj}-\bar X_{j}$ \; $\Rightarrow\ \gamma_{b2} = 0.60$\newline
+\textbf{Between N2 (longitudinal).} En los años en que la percepción promedio del país sube 1 punto sobre su propio promedio histórico, el apoyo medio sube 0.60. &
+$\bar X_{j}-\bar X$ \; $\Rightarrow\ \gamma_{b3} = 1.10$\newline
+\textbf{Between N3 (transversal).} Países con 1 punto más de percepción promedio de desigualdad tienen 1.10 puntos más de apoyo medio. \\
+\midrule
+\textbf{M2: CGM1/CGM2}\newline\footnotesize efectos contextuales &
+$X_{itj}-\bar X$ \; $\Rightarrow\ \gamma_w = 0.40$\newline
+\textbf{Within.} Igual que M1 (las medias absorben su parte). &
+$\bar X_{tj}-\bar X$ \; $\Rightarrow\ \gamma_{b2}-\gamma_w = 0.20$\newline
+\textbf{Contextual N2.} Dos personas con la \emph{misma} percepción propia: la que responde en un país-año con 1 punto más de percepción promedio apoya 0.20 más. Es el clima de la encuesta más allá de lo individual. &
+$\bar X_{j}-\bar X$ \; $\Rightarrow\ \gamma_{b3}-\gamma_{b2} = 0.50$\newline
+\textbf{Contextual N3.} Con la misma media de país-año, estar en un país con 1 punto más de media histórica agrega 0.50. Es el país más allá del año. \\
+\midrule
+\textbf{M3: CGM1/CWC2}\newline\footnotesize pseudo-contextual en N3 &
+$X_{itj}-\bar X$ \; $\Rightarrow\ \gamma_w = 0.40$\newline
+\textbf{Within.} Igual que M1. &
+$\bar X_{tj}-\bar X_{j}$ \; $\Rightarrow\ \gamma_{b2}-\gamma_w = 0.20$\newline
+\textbf{Contextual N2.} Igual que en M2: país-año más allá de la persona. &
+$\bar X_{j}-\bar X$ \; $\Rightarrow\ \gamma_{b3}-\gamma_w = 0.70$\newline
+\textbf{Pseudo-contextual.} Con la misma percepción \emph{propia}, estar en un país con 1 punto más de media agrega 0.70. Compara el país con la persona y \emph{se salta} el país-año. \\
+\midrule
+\textbf{M4: CWC1/CGM2}\newline\footnotesize between en N2, contextual en N3 &
+$X_{itj}-\bar X_{tj}$ \; $\Rightarrow\ \gamma_w = 0.40$\newline
+\textbf{Within.} Igual que M1. &
+$\bar X_{tj}-\bar X$ \; $\Rightarrow\ \gamma_{b2} = 0.60$\newline
+\textbf{Between N2 (longitudinal).} Igual que en M1: como $\bar X_{j}$ está en el modelo, compara años dentro del mismo país, y como $X$ va con CWC no se descuenta el efecto individual. &
+$\bar X_{j}-\bar X$ \; $\Rightarrow\ \gamma_{b3}-\gamma_{b2} = 0.50$\newline
+\textbf{Contextual N3.} Igual que en M2: país más allá del país-año. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\footnotesize
+\textbf{Cómo pasar de un modelo a otro:} $\gamma_{b3} = \gamma_{001}+\gamma_{010}+\gamma_{100}$ en M2 ($0.50+0.20+0.40=1.10$); $\gamma_{b3} = \gamma_{001}+\gamma_{100}$ en M3 ($0.70+0.40$); $\gamma_{b2}=\gamma_{010}+\gamma_{100}$ en M2 y M3 ($0.20+0.40$).
+Los cuatro modelos son el mismo modelo reparametrizado: los efectos fijos son equivalentes y solo cambia qué se estima \emph{directamente}, con su error estándar.
+
+\end{document}

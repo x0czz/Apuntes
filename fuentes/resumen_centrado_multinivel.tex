@@ -1,0 +1,631 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{cancel}
+\usepackage{booktabs,tabularx,array,multirow,makecell}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{shapes.misc,positioning}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Idioma (textos fijos en español) ----------
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\appendixname}{Apéndice}
+
+% ---------- Estilo ----------
+\definecolor{acc}{HTML}{185FA5}
+\definecolor{accbg}{HTML}{E6F1FB}
+\definecolor{amb}{HTML}{854F0B}
+\definecolor{ambbg}{HTML}{FAEEDA}
+\definecolor{grn}{HTML}{3B6D11}
+\definecolor{grnbg}{HTML}{EAF3DE}
+\definecolor{gry}{HTML}{5F5E5A}
+\definecolor{grybg}{HTML}{F1EFE8}
+
+\titleformat{\section}{\Large\bfseries\color{acc}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.7em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.2em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.3}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Centrado en modelos multinivel}
+\fancyhead[R]{\small Resumen de clase}
+\fancyfoot[C]{\small\thepage}
+
+\newtcolorbox{idea}[1][]{colback=accbg,colframe=acc,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\bfseries,title={#1}}
+\newtcolorbox{paper}[1][]{colback=grybg,colframe=gry,boxrule=0.4pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\bfseries\small,coltitle=white,title={#1}}
+\newtcolorbox{ojo}[1][]{colback=ambbg,colframe=amb,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\bfseries,title={#1}}
+\newtcolorbox{clave}[1][]{colback=grnbg,colframe=grn,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\bfseries,title={#1}}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{gry!50},backgroundcolor=\color{grybg},xleftmargin=4pt,xrightmargin=4pt,breaklines=true,showstringspaces=false,literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1}
+
+% ---------- Notación ----------
+% Clasificación cruzada
+\newcommand{\xj}{\bar{x}_{\cdot j\cdot}}
+\newcommand{\xk}{\bar{x}_{\cdot\cdot k}}
+\newcommand{\xg}{\bar{x}_{\cdot\cdot\cdot}}
+\newcommand{\xijk}{x_{ijk}}
+\newcommand{\gw}{\gamma_w}
+\newcommand{\gbJ}{\gamma_{b(J)}}
+\newcommand{\gbK}{\gamma_{b(K)}}
+% Jerárquico de 3 niveles
+\newcommand{\Xijk}{X_{ijk}}
+\newcommand{\Xjk}{\bar{X}_{\cdot jk}}
+\newcommand{\Xk}{\bar{X}_{\cdot\cdot k}}
+\newcommand{\Xg}{\bar{X}_{\cdot\cdot\cdot}}
+\newcommand{\gbb}{\gamma_{b2}}
+\newcommand{\gbc}{\gamma_{b3}}
+
+% ---------- Esquema TikZ ----------
+\tikzset{
+  chip/.style={draw,rounded corners=2pt,minimum width=0.95cm,minimum height=0.55cm,font=\small,inner sep=1pt},
+  own/.style={chip,fill=accbg,draw=acc,text=acc},
+  sh/.style={chip,fill=ambbg,draw=amb,text=amb},
+  ctl/.style={chip,draw=gry!60,dashed,text=gry!70,path picture={\draw[gry!80,solid,line width=0.6pt] ([xshift=3pt,yshift=3pt]path picture bounding box.south west) -- ([xshift=-3pt,yshift=-3pt]path picture bounding box.north east);}},
+  hdr/.style={font=\footnotesize\bfseries,text=gry},
+  rlab/.style={font=\footnotesize,anchor=east},
+  coef/.style={font=\footnotesize,anchor=west,align=left,text width=2.2cm}
+}
+% \esquema{titulo}{celdas}{coef N1}{coef N2}{coef N3}
+\newcommand{\esquema}[5]{%
+\begin{tikzpicture}[x=1.05cm,y=0.85cm]
+  \node[font=\bfseries,anchor=west] at (-2.4,1.35) {#1};
+  \node[hdr] at (0,0.65) {$W_1$}; \node[hdr] at (1,0.65) {$B_2$}; \node[hdr] at (2,0.65) {$B_3$};
+  \node[rlab] at (-0.6,0) {N1: $\Xijk$};
+  \node[rlab] at (-0.6,-1) {N2: $\Xjk$};
+  \node[rlab] at (-0.6,-2) {N3: $\Xk$};
+  #2
+  \node[coef] at (2.6,0) {#3};
+  \node[coef] at (2.6,-1) {#4};
+  \node[coef] at (2.6,-2) {#5};
+\end{tikzpicture}}
+
+\begin{document}
+
+% =====================================================================
+\begin{center}
+{\LARGE\bfseries\color{acc} Centrado de predictores en modelos multinivel}\\[0.4em]
+{\large Clasificación cruzada y modelos jerárquicos de tres niveles}\\[0.6em]
+{\small Resumen de clase · 11 de noviembre de 2026}\\[0.3em]
+{\small Fuentes: Guo, Dhaliwal y Rights (2024); Brincks et al.\ (2016)}
+\end{center}
+
+\vspace{0.5em}
+\tableofcontents
+\vspace{1em}
+
+\begin{idea}[Las ideas de la clase en una página]
+\begin{enumerate}[leftmargin=1.3em]
+  \item Un predictor de nivel 1 lleva variación de \emph{todos} los niveles. Si entra al modelo sin separarla, su pendiente es una \textbf{mezcla (conflación)} de efectos distintos.
+  \item Centrar en la gran media (CGM) \textbf{no} separa nada: solo mueve el cero.
+  \item La solución es incluir las \textbf{medias de cluster} como predictores y, si se quiere, \textbf{restarlas} a la variable de nivel 1.
+  \item \textbf{Regla de oro:} la media que se \emph{resta} da un efecto \textbf{between} (específico de ese nivel); la media que \emph{no} se resta da un efecto \textbf{contextual} (diferencia entre dos efectos).
+  \item Cuando todas las medias están en el modelo, el \textbf{efecto within} sale igual con cualquier centrado, y todas las versiones son \textbf{algebraicamente equivalentes} en sus efectos fijos.
+  \item Con \textbf{pendientes aleatorias} aparece un segundo problema, la \textbf{conflación aleatoria}. Se evita poniendo la pendiente aleatoria sobre la variable \textbf{centrada en las medias de cluster}.
+  \item \textbf{Clasificación cruzada} (persona $\times$ ítem): hay \emph{dos} medias paralelas, y el centrado completo resta \emph{ambas}.
+  \item \textbf{Jerárquico de 3 niveles} (niño $\subset$ sala $\subset$ escuela): las medias están anidadas, y el CWC de cada nivel resta solo la media del nivel \emph{inmediatamente superior}.
+\end{enumerate}
+\end{idea}
+
+% =====================================================================
+\section{Conceptos base}
+
+\subsection{Tres tipos de efecto}
+
+Sea $X$ un predictor medido en el nivel más bajo (p.\ ej., tiempo de reacción de una persona en un ítem, o conducta de un niño).
+
+\begin{itemize}
+  \item \textbf{Efecto within} ($\gw$): asociación entre $X$ e $Y$ \emph{dentro} de un cluster. Responde a: ``si \emph{este} niño tiene más $X$ que el promedio de \emph{su} sala, ¿cambia su $Y$?''
+  \item \textbf{Efecto between} ($\gamma_b$): asociación entre las \emph{medias} de los clusters. Responde a: ``las salas con más $X$ promedio, ¿tienen más $Y$ promedio?''
+  \item \textbf{Efecto contextual} ($\gamma_b - \gw$): lo que agrega el cluster \emph{más allá} del efecto individual. Responde a: ``dos niños con el \emph{mismo} $X$ propio pero en salas distintas, ¿difieren en $Y$?''
+\end{itemize}
+
+\subsection{La conflación en dos niveles (recordatorio)}
+
+Si $X$ entra sin centrar, o con CGM, y \emph{sin} su media de cluster, la pendiente estimada es un promedio ponderado:
+\[
+  \gamma_c = \lambda\,\gamma_b + (1-\lambda)\,\gw, \qquad 0 \le \lambda \le 1 .
+\]
+No es ni el efecto within ni el between: es una mezcla de interpretación dudosa. Restar una constante (como la gran media) no cambia $\gamma_c$, solo el intercepto.
+
+% =====================================================================
+\section{Parte I: Modelos de clasificación cruzada}
+
+\subsection{Estructura y notación}
+
+Cada observación $i$ pertenece a la vez a un cluster $j$ (tipo J, p.\ ej., personas) y a un cluster $k$ (tipo K, p.\ ej., ítems), y J y K no están anidados entre sí. Notación:
+\[
+  \xj = \text{media del cluster } J, \qquad \xk = \text{media del cluster } K, \qquad \xg = \text{gran media}.
+\]
+
+\begin{clave}[Ejemplo del paper (Guo et al., 2024)]
+Personas responden ítems. $X$ = tiempo de reacción, $Y$ = precisión.
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Between-persona} (negativo): las personas más hábiles son, en promedio, más rápidas \emph{y} más precisas.
+  \item \textbf{Between-ítem} (negativo): los ítems difíciles toman más tiempo y tienen menos aciertos.
+  \item \textbf{Within persona-ítem} (positivo): tardarse más de lo habitual, para esa persona y ese ítem, mejora la precisión.
+\end{itemize}
+Si todo se mezcla en una sola pendiente, casi no se ve relación.
+\end{clave}
+
+\subsection{El problema: tres efectos, no dos}
+
+En clasificación cruzada, $\xijk$ se descompone en \textbf{tres} partes (con datos balanceados, no correlacionadas):
+\[
+  \xijk - \xg \;=\; \underbrace{(\xijk - \xj - \xk + \xg)}_{\text{within}} \;+\; \underbrace{(\xj - \xg)}_{\text{between J}} \;+\; \underbrace{(\xk - \xg)}_{\text{between K}} .
+\]
+Si $x$ entra sola (sin centrar o con CGM), su pendiente mezcla los tres efectos (Ec.\ 7 del paper):
+\[
+  \gamma_c = \lambda_J\,\gbJ + \lambda_K\,\gbK + (1-\lambda_J-\lambda_K)\,\gw, \qquad \lambda_J,\lambda_K\in[0,1],\ \lambda_J+\lambda_K\le 1 .
+\]
+Según los autores, esto se ignora casi siempre en las aplicaciones publicadas.
+
+\subsection{Tres soluciones (todas incluyen las dos medias de cluster)}
+
+\paragraph{Opción 1. Centrado completo (\emph{fully cluster-mean-centered}).}
+Se restan \emph{las dos} medias a la variable de nivel 1 y se agregan ambas medias como predictores:
+\[
+  y_{ijk} = \gamma_{00} + \gw\,(\xijk - \xj - \xk) + \gbJ\,\xj + \gbK\,\xk + u_{0j} + u_{0k} + e_{ijk}.
+\]
+(Sumar o no $\xg$ a la variable centrada no cambia ninguna pendiente.) Resultado: within + between J + between K, todos sin mezcla. Ventaja extra: el efecto within queda limpio \emph{aunque no se incluyan las medias}.
+
+\paragraph{Opción 2. Centrado parcial (\emph{partially cluster-mean-centered}).}
+Se resta \emph{solo una} media (p.\ ej., la de J), pero se incluyen \emph{ambas}:
+\[
+  y_{ijk} = \gamma_{00} + \gw\,(\xijk - \xj) + \gbJ\,\xj + (\gbK - \gw)\,\xk + u_{0j} + u_{0k} + e_{ijk}.
+\]
+Resultado: within + between J + \textbf{contextual K}.
+
+\paragraph{Opción 3. Modelo de efectos contextuales.}
+$x$ sin centrar (o con CGM) más ambas medias:
+\[
+  y_{ijk} = \gamma_{00} + \gw\,\xijk + (\gbJ - \gw)\,\xj + (\gbK - \gw)\,\xk + u_{0j} + u_{0k} + e_{ijk}.
+\]
+Resultado: within + \textbf{contextual J} + \textbf{contextual K}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Qué estima cada coeficiente según la especificación (adaptado de la Tabla 1 de Guo et al., 2024).}
+\label{tab:cc}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Predictores incluidos & Pendiente de la $x$ de nivel 1 & Pendiente de $\xj$ & Pendiente de $\xk$ \\
+\midrule
+$\xijk$ & \textcolor{red!70!black}{mezcla de $\gw,\gbJ,\gbK$} & -- & -- \\
+$\xijk,\ \xj$ & \textcolor{red!70!black}{mezcla de $\gw$ y $\gbK$} & \textcolor{red!70!black}{contextual mezclado} & -- \\
+$\xijk,\ \xj,\ \xk$ & $\gw$ & $\gbJ-\gw$ (contextual) & $\gbK-\gw$ (contextual) \\
+\midrule
+$\xijk-\xj$ & \textcolor{red!70!black}{mezcla de $\gw$ y $\gbK$} & -- & -- \\
+$\xijk-\xj,\ \xj$ & \textcolor{red!70!black}{mezcla de $\gw$ y $\gbK$} & $\gbJ$ & -- \\
+$\xijk-\xj,\ \xj,\ \xk$ & $\gw$ & $\gbJ$ & $\gbK-\gw$ (contextual) \\
+\midrule
+$\xijk-\xj-\xk$ & $\gw$ & -- & -- \\
+$\xijk-\xj-\xk,\ \xj,\ \xk$ & $\gw$ & $\gbJ$ & $\gbK$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{ojo}[Error típico]
+Copiar la práctica de los modelos jerárquicos: centrar por la media de personas e incluir \emph{solo} esa media (fila 5 de la Tabla~\ref{tab:cc}). La pendiente ``within'' sigue mezclada con el efecto between-ítem.
+\end{ojo}
+
+\paragraph{Esquema de tachado para clasificación cruzada.}
+Es la misma lógica que el esquema de la Parte II (Sección~\ref{sec:esquema}). Las fuentes son $W$, $B_J$ y $B_K$. Cada media de cluster ``se queda'' con su fuente y la tacha en los demás predictores:
+\[
+\begin{array}{lll}
+\text{Opción 1: } & x: W\ (\text{solo within}) \;\Rightarrow\; \gw & \xj: B_J \Rightarrow \gbJ,\quad \xk: B_K \Rightarrow \gbK\\[2pt]
+\text{Opción 2: } & x-\xj: W\ \cancel{B_K} \;\Rightarrow\; \gw & \xj: B_J \Rightarrow \gbJ,\quad \xk: B_K^{*} \Rightarrow \gbK-\gw\\[2pt]
+\text{Opción 3: } & x: W\ \cancel{B_J}\ \cancel{B_K} \;\Rightarrow\; \gw & \xj: B_J^{*} \Rightarrow \gbJ-\gw,\quad \xk: B_K^{*} \Rightarrow \gbK-\gw
+\end{array}
+\]
+($^{*}$ = la fuente también está en la $x$ de nivel 1, por lo que el coeficiente es contextual.)
+
+\subsection{Pendientes aleatorias y conflación aleatoria}
+\label{sec:random-cc}
+
+Hasta aquí todo era sobre los efectos \emph{fijos}. Si además la pendiente varía entre clusters, aparece un segundo problema.
+
+\begin{idea}[Definición]
+\textbf{Conflación aleatoria}: el modelo asume implícitamente que los efectos aleatorios de las tres partes de $x$ (within, $\xj$, $\xk$) son \emph{iguales}, aunque representan cosas sustantivamente distintas.
+\end{idea}
+
+\paragraph{Caso 1: la práctica común (doble conflación).} Pendiente aleatoria de $x$ sin centrar:
+\[
+  y_{ijk} = \gamma_{00} + (\gamma_c + u_{cj} + u_{ck})\,\xijk + u_{0j} + u_{0k} + e_{ijk}.
+\]
+Al reescribirlo con las tres partes de $x$, las tres reciben el \emph{mismo} coeficiente fijo $\gamma_c$ (conflación fija) y los \emph{mismos} efectos aleatorios $u_{cj}$ y $u_{ck}$ (conflación aleatoria):
+\[
+  (\gamma_c + u_{cj} + u_{ck})(\xijk-\xj-\xk) + (\gamma_c + u_{cj} + u_{ck})\,\xj + (\gamma_c + u_{cj} + u_{ck})\,\xk .
+\]
+
+\paragraph{Caso 2: contextual en lo fijo, pero pendiente aleatoria sobre $x$ sin centrar.} Se agregan $\xj$ y $\xk$ con pendientes fijas:
+\[
+  y_{ijk} = \gamma_{00} + (\gw + u_{cj} + u_{ck})\,\xijk + \gamma_{bc(J)}\,\xj + \gamma_{bc(K)}\,\xk + u_{0j} + u_{0k} + e_{ijk}.
+\]
+Los efectos fijos quedan bien (como en la Opción 3), pero la parte aleatoria \textbf{sigue confundida}. Arreglar lo fijo no arregla lo aleatorio, y viceversa.
+
+\paragraph{Caso 3: sin conflación.} Pendientes aleatorias sobre la variable totalmente centrada (Ec.\ 13 del paper):
+\[
+  y_{ijk} = \gamma_{00} + (\gw + u_{wj} + u_{wk})(\xijk-\xj-\xk) + (\gbJ + u_{bk})\,\xj + (\gbK + u_{bj})\,\xk + u_{0j} + u_{0k} + e_{ijk}.
+\]
+\begin{itemize}
+  \item $u_{wj}$: la persona $j$ tiene una relación within (a través de los ítems) más fuerte o más débil que el promedio.
+  \item $u_{wk}$: lo mismo, para el ítem $k$ a través de las personas.
+  \item $u_{bk}$: el efecto between-persona varía entre ítems; $u_{bj}$: el efecto between-ítem varía entre personas.
+\end{itemize}
+
+\paragraph{¿Por qué importa?} En el modelo confundido, la varianza de la pendiente ($\tau_{11}$) es una mezcla ininterpretable de:
+(a) la heterogeneidad del efecto within, (b) la heterogeneidad del efecto between y (c) una \emph{heterocedasticidad} implícita de nivel 2:
+\[
+  \operatorname{var}(\bar{y}_{\cdot j\cdot}\mid \xj) = \tau_{00(J)} + 2\,\xj\,\tau_{01(J)} + \xj^{2}\,\tau_{11(J)} \quad\text{(cuadrática en } \xj\text{)}.
+\]
+Por eso, en las simulaciones del paper (con $\gw = 0$ verdadero):
+\begin{itemize}
+  \item la heterogeneidad de la pendiente within queda \textbf{sesgada};
+  \item los \textbf{errores estándar} del efecto fijo within quedan sesgados;
+  \item la \textbf{tasa de error tipo I} se infla (se ``encuentran'' efectos que no existen).
+\end{itemize}
+La distorsión depende del tamaño muestral del \emph{otro} tipo de cluster. Si la conflación es por J, aumentar el número de K la reduce, pero aumentar el número de J no. Por eso puede ser grave en estudios con muchas personas y pocos ítems.
+
+\begin{clave}[Cómo evitar la conflación aleatoria (resumen del Apéndice B del paper)]
+\begin{enumerate}[leftmargin=1.3em]
+  \item \textbf{$x$ sin centrar (o con CGM) en la parte aleatoria}: hay que agregar pendientes aleatorias de \emph{ambas} medias, que varíen entre el \emph{otro} tipo de cluster, más el componente ``atípico'' de cada media variando en su \emph{propio} tipo de cluster (para absorber la heterocedasticidad).
+  \item \textbf{$x$ con centrado parcial (por J)}: pendientes aleatorias de ambas medias en el otro tipo de cluster, más el componente heterocedástico solo para la media \emph{no} usada al centrar ($\xk$ variando entre K).
+  \item \textbf{$x$ con centrado completo}: la conflación aleatoria \textbf{siempre} se evita, se incluyan o no pendientes aleatorias de las medias.
+\end{enumerate}
+\textbf{Recomendación práctica:} poner las pendientes aleatorias sobre la $x$ \emph{totalmente centrada}. Es lo más parsimonioso y lo que mejor converge (los modelos cruzados suelen soportar pocos efectos aleatorios). La parte fija se puede especificar como se quiera (incluso contextual). Esto es el \textbf{modelo híbrido} (Rights y Sterba, 2023).
+\end{clave}
+
+\paragraph{Varias observaciones por celda.} Si una misma combinación persona-ítem tiene varias observaciones, se pueden agregar efectos aleatorios \emph{interactivos} ($u_{0jk}$, $u_{1jk}$). Las reglas son las mismas, y otra vez el centrado completo evita la conflación sin agregar más términos.
+
+\paragraph{Datos no balanceados.} Las tres partes de $x$ pueden correlacionar (p.\ ej., escuelas con alumnos de barrios más acomodados). Los efectos de la Tabla~\ref{tab:cc} siguen valiendo, pero cada uno se lee \emph{controlando por las otras partes de $x$}.
+
+\subsection{¿Cuándo no hace falta separar?}
+Si hay razones teóricas fuertes para creer que los efectos de cada nivel son iguales, el modelo confundido estima ese efecto común con un poco más de eficiencia. Aun así, los autores sugieren estimar los efectos separados como \emph{análisis de sensibilidad}.
+
+% =====================================================================
+\section{Parte II: Modelos jerárquicos de tres niveles}
+
+\subsection{Modelo y ejemplo}
+
+Ejemplo de Brincks et al.\ (2016): niño $i$, en sala $j$, en escuela $k$ (preescolar). $X$ = conducta oposicionista, $Y$ = preparación social para la escuela. El \emph{modelo contextual completo} incluye $X$ en nivel 1, la media de la sala en nivel 2 y la media de la escuela en nivel 3:
+\[
+\begin{aligned}
+\text{Nivel 1:}\quad & Y_{ijk} = \pi_{0jk} + \pi_{1jk}\,\Xijk + e_{ijk}\\
+\text{Nivel 2:}\quad & \pi_{0jk} = \beta_{00k} + \beta_{01k}\,\Xjk + r_{0jk}, \qquad \pi_{1jk} = \beta_{10k}\\
+\text{Nivel 3:}\quad & \beta_{00k} = \gamma_{000} + \gamma_{001}\,\Xk + u_{00k}, \quad \beta_{01k}=\gamma_{010}, \quad \beta_{10k}=\gamma_{100}\\[3pt]
+\text{Combinado:}\quad & Y_{ijk} = \gamma_{000} + \gamma_{100}\,\Xijk + \gamma_{010}\,\Xjk + \gamma_{001}\,\Xk + r_{0jk} + u_{00k} + e_{ijk}
+\end{aligned}
+\]
+
+\subsection{Opciones de centrado en cada nivel}
+
+Igual que en dos niveles hay CGM y CWC, pero \textbf{solo se pueden aplicar en los niveles 1 y 2}. En el nivel 3 solo existe CGM, porque no hay un nivel superior dentro del cual centrar.
+
+\begin{table}[!htbp]
+\centering
+\caption{Centrado disponible en cada nivel.}
+\label{tab:opciones3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Nivel & CGM & CWC \\
+\midrule
+1 (niño)    & $\Xijk - \Xg$ & $\Xijk - \Xjk$ \;(resta la media de la \emph{sala}) \\
+2 (sala)    & $\Xjk - \Xg$  & $\Xjk - \Xk$ \;(resta la media de la \emph{escuela}) \\
+3 (escuela) & $\Xk - \Xg$   & no existe \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No centrar (puntaje bruto) da resultados equivalentes a CGM. Brincks et al.\ mencionan una alternativa que no exploran: centrar el nivel 1 en la media de la escuela.
+
+\subsection{Fuentes de variación}
+
+$X$ se descompone en tres fuentes ortogonales:
+\[
+  \Xijk - \Xg \;=\; \underbrace{(\Xijk - \Xjk)}_{W_1:\ \text{dentro de la sala}} \;+\; \underbrace{(\Xjk - \Xk)}_{B_2:\ \text{entre salas de una escuela}} \;+\; \underbrace{(\Xk - \Xg)}_{B_3:\ \text{entre escuelas}} .
+\]
+
+\begin{table}[!htbp]
+\centering
+\caption{Qué variación conserva cada centrado y con qué correlaciona.}
+\label{tab:var}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Centrado & Variación que contiene & Correlaciona con \\
+\midrule
+CGM en N1 & $W_1 + B_2 + B_3$ & predictores de \emph{todos} los niveles \\
+CWC en N1 & $W_1$ & ninguno: ortogonal a N2 y N3 \\
+CGM en N2 & $B_2 + B_3$ & N3, y con la $X$ de N1 si esta va en CGM \\
+CWC en N2 & $B_2$ & no con N3; con la $X$ de N1 solo si esta va en CGM \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{ojo}[Matiz sobre ``CWC en N2 no es ortogonal a N1'']
+Una variable de nivel 2 es \emph{constante dentro de cada sala}, así que siempre es ortogonal a una $X$ de nivel 1 con CWC ($W_1$). Solo correlaciona con la $X$ de nivel 1 cuando esta va con CGM o sin centrar, porque en ese caso contiene $B_2$. El paper dice que el CWC de nivel 2 ``no correlaciona con variables de otros niveles'', pensando en $W_1$ y en el nivel 3.
+\end{ojo}
+
+\subsection{Las cuatro combinaciones, paso a paso}
+
+En todas se usa el modelo combinado de arriba. Lo que cambia es \emph{cómo se construyen} las tres variables. Notación de referencia: $\gw$ = efecto within, $\gbb$ = efecto between-sala (específico de N2), $\gbc$ = efecto between-escuela (específico de N3).
+
+\paragraph{Construcción común (antes de cualquier combinación).}
+\begin{enumerate}
+  \item Calcular la media de cada sala: $\Xjk$ (promedio de $X$ de los niños de esa sala).
+  \item Calcular la media de cada escuela: $\Xk$ (promedio de $X$ de los niños de esa escuela).
+  \item Calcular la gran media: $\Xg$.
+  \item Pegar $\Xjk$ y $\Xk$ a cada fila (cada niño).
+\end{enumerate}
+
+\subsubsection*{Estrategia 1: CGM1/CGM2 \hfill \normalfont\small efectos contextuales}
+\begin{tabular}{@{}lll@{}}
+N1: & $\Xijk - \Xg$ & $\Rightarrow\ \gw$ \quad \textbf{within}\\
+N2: & $\Xjk - \Xg$ & $\Rightarrow\ \gbb - \gw$ \quad \textbf{contextual N2} (sala vs.\ niño)\\
+N3: & $\Xk - \Xg$ & $\Rightarrow\ \gbc - \gbb$ \quad \textbf{contextual N3} (escuela vs.\ sala)
+\end{tabular}
+
+Conserva toda la estructura de correlación, así que cada coeficiente superior es una pendiente parcial \emph{controlando por el nivel inferior}.
+
+\subsubsection*{Estrategia 2: CWC1/CWC2 \hfill \normalfont\small efectos específicos de cada nivel}
+\begin{tabular}{@{}lll@{}}
+N1: & $\Xijk - \Xjk$ & $\Rightarrow\ \gw$ \quad \textbf{within}\\
+N2: & $\Xjk - \Xk$ & $\Rightarrow\ \gbb$ \quad \textbf{between específico de N2}\\
+N3: & $\Xk - \Xg$ & $\Rightarrow\ \gbc$ \quad \textbf{between específico de N3}
+\end{tabular}
+
+Los tres predictores son ortogonales, así que cada uno estima solo su nivel. Es la forma más directa de obtener efectos ``puros''. Además, el intercepto es la media \emph{no ajustada}.
+
+\subsubsection*{Estrategia 3: CGM1/CWC2 \hfill \normalfont\small aparece el pseudo-contextual}
+\begin{tabular}{@{}lll@{}}
+N1: & $\Xijk - \Xg$ & $\Rightarrow\ \gw$ \quad \textbf{within}\\
+N2: & $\Xjk - \Xk$ & $\Rightarrow\ \gbb - \gw$ \quad \textbf{contextual N2}\\
+N3: & $\Xk - \Xg$ & $\Rightarrow\ \gbc - \gw$ \quad \textbf{pseudo-contextual} (escuela vs.\ \emph{niño})
+\end{tabular}
+
+Con CWC en N2, la media de sala y la de escuela son ortogonales. Pero la $X$ de N1 con CGM sigue correlacionada con la media de escuela. Entonces el coeficiente de N3 compara la escuela con el within y \textbf{se salta el nivel 2}. Brincks et al.\ lo llaman un efecto contextual ``único''.
+
+\subsubsection*{Estrategia 4: CWC1/CGM2 \hfill \normalfont\small between en N2, contextual en N3}
+\begin{tabular}{@{}lll@{}}
+N1: & $\Xijk - \Xjk$ & $\Rightarrow\ \gw$ \quad \textbf{within}\\
+N2: & $\Xjk - \Xg$ & $\Rightarrow\ \gbb$ \quad \textbf{between específico de N2}\\
+N3: & $\Xk - \Xg$ & $\Rightarrow\ \gbc - \gbb$ \quad \textbf{contextual N3} (escuela vs.\ sala)
+\end{tabular}
+
+Con CWC en N1, la $X$ del niño no correlaciona con las medias, así que el coeficiente de N2 es el between puro. Con CGM en N2, la media de sala conserva $B_3$ y correlaciona con la de escuela, así que el coeficiente de N3 es la escuela \emph{controlando por la sala}.
+
+\begin{ojo}[Para confirmar con el profesor]
+En clase, el nivel 3 de CWC1/CGM2 se anotó como ``pseudo-contextual''. Según la Tabla 1 de Brincks et al., ese coeficiente es $\gbc - \gbb$, \emph{idéntico} al contextual de N3 de CGM1/CGM2, y el paper lo llama simplemente ``efecto contextual''. El único caso que compara niveles no adyacentes (N3 vs.\ N1) es el de CGM1/CWC2.
+\end{ojo}
+
+\subsection{Tabla de equivalencias}
+
+Las cuatro combinaciones son el \emph{mismo modelo} reparametrizado. Por eso los coeficientes de una se obtienen sumando o restando los de otra.
+
+\begin{table}[!htbp]
+\centering
+\caption{Equivalencias de los coeficientes (referencia: CWC1/CWC2). Entre paréntesis, los valores del ejemplo de Brincks et al.\ (2016).}
+\label{tab:equiv}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Combinación & N1 ($\gamma_{100}$) & N2 ($\gamma_{010}$) & N3 ($\gamma_{001}$) \\
+\midrule
+CWC1/CWC2 & $\gw$ \ ($-0.12$) & $\gbb$ \ ($-0.04$) & $\gbc$ \ ($-0.44$) \\
+CGM1/CGM2 & $\gw$ \ ($-0.12$) & $\gbb-\gw$ \ ($0.08$) & $\gbc-\gbb$ \ ($-0.40$) \\
+CGM1/CWC2 & $\gw$ \ ($-0.12$) & $\gbb-\gw$ \ ($0.08$) & $\gbc-\gw$ \ ($-0.32$) \\
+CWC1/CGM2 & $\gw$ \ ($-0.12$) & $\gbb$ \ ($-0.04$) & $\gbc-\gbb$ \ ($-0.40$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ejemplos de cómo pasar de una a otra:
+\begin{itemize}
+  \item Between-escuela desde CGM1/CGM2: $\gamma_{001}+\gamma_{010}+\gamma_{100} = -0.40 + 0.08 - 0.12 = -0.44$.
+  \item Between-escuela desde CGM1/CWC2: $\gamma_{001}+\gamma_{100} = -0.32 - 0.12 = -0.44$.
+  \item Contextual N2 desde CWC1/CWC2: $\gamma_{010}-\gamma_{100} = -0.04-(-0.12) = 0.08$.
+\end{itemize}
+
+\textbf{Efectos fijos:} las cuatro estrategias dan el mismo within y los mismos valores esperados. \textbf{Intercepto:} solo en CWC1/CWC2 es la media no ajustada; en las otras es una media ajustada.
+
+\subsection{Esquema: variación de cada predictor y qué se ``tacha''}
+\label{sec:esquema}
+
+\begin{idea}[Cómo leer el esquema]
+Cada predictor tiene una fuente \textbf{propia}: N1 $\to W_1$, N2 $\to B_2$, N3 $\to B_3$.
+\begin{enumerate}[leftmargin=1.3em]
+  \item Las fuentes que no son propias se \textbf{tachan}, porque las controla el predictor dueño de esa fuente.
+  \item Si la fuente propia aparece también en un predictor de \textbf{nivel inferior}, el coeficiente es la diferencia: \textbf{contextual} si los niveles son adyacentes, \textbf{pseudo-contextual} si se salta un nivel.
+  \item Si la fuente propia no aparece en ningún nivel inferior, el coeficiente es \textbf{específico} (within o between).
+\end{enumerate}
+\end{idea}
+
+\begin{figure}[h]
+\centering
+\begin{tabular}{cc}
+\esquema{CGM1/CGM2}{%
+  \node[own] at (0,0) {$W_1$}; \node[ctl] at (1,0) {$B_2$}; \node[ctl] at (2,0) {$B_3$};
+  \node[font=\small,text=gry!50] at (0,-1) {--}; \node[sh] at (1,-1) {$B_2$}; \node[ctl] at (2,-1) {$B_3$};
+  \node[font=\small,text=gry!50] at (0,-2) {--}; \node[font=\small,text=gry!50] at (1,-2) {--}; \node[sh] at (2,-2) {$B_3$};
+}{$\gw$}{$\gbb-\gw$\\[-2pt]\scriptsize contextual}{$\gbc-\gbb$\\[-2pt]\scriptsize contextual}
+&
+\esquema{CWC1/CWC2}{%
+  \node[own] at (0,0) {$W_1$}; \node[font=\small,text=gry!50] at (1,0) {--}; \node[font=\small,text=gry!50] at (2,0) {--};
+  \node[font=\small,text=gry!50] at (0,-1) {--}; \node[own] at (1,-1) {$B_2$}; \node[font=\small,text=gry!50] at (2,-1) {--};
+  \node[font=\small,text=gry!50] at (0,-2) {--}; \node[font=\small,text=gry!50] at (1,-2) {--}; \node[own] at (2,-2) {$B_3$};
+}{$\gw$}{$\gbb$\\[-2pt]\scriptsize between}{$\gbc$\\[-2pt]\scriptsize between}
+\\[1.2em]
+\esquema{CGM1/CWC2}{%
+  \node[own] at (0,0) {$W_1$}; \node[ctl] at (1,0) {$B_2$}; \node[ctl] at (2,0) {$B_3$};
+  \node[font=\small,text=gry!50] at (0,-1) {--}; \node[sh] at (1,-1) {$B_2$}; \node[font=\small,text=gry!50] at (2,-1) {--};
+  \node[font=\small,text=gry!50] at (0,-2) {--}; \node[font=\small,text=gry!50] at (1,-2) {--}; \node[sh] at (2,-2) {$B_3$};
+}{$\gw$}{$\gbb-\gw$\\[-2pt]\scriptsize contextual}{$\gbc-\gw$\\[-2pt]\scriptsize pseudo-contextual}
+&
+\esquema{CWC1/CGM2}{%
+  \node[own] at (0,0) {$W_1$}; \node[font=\small,text=gry!50] at (1,0) {--}; \node[font=\small,text=gry!50] at (2,0) {--};
+  \node[font=\small,text=gry!50] at (0,-1) {--}; \node[own] at (1,-1) {$B_2$}; \node[ctl] at (2,-1) {$B_3$};
+  \node[font=\small,text=gry!50] at (0,-2) {--}; \node[font=\small,text=gry!50] at (1,-2) {--}; \node[sh] at (2,-2) {$B_3$};
+}{$\gw$}{$\gbb$\\[-2pt]\scriptsize between}{$\gbc-\gbb$\\[-2pt]\scriptsize contextual}
+\end{tabular}
+
+\vspace{0.6em}
+\begin{tikzpicture}
+  \node[own] (a) at (0,0) {$B_2$}; \node[right=4pt of a,font=\footnotesize] {fuente propia: coeficiente específico (within o between)};
+  \node[sh] (b) at (0,-0.75) {$B_2$}; \node[right=4pt of b,font=\footnotesize] {fuente propia que también está en un nivel inferior: coeficiente contextual};
+  \node[ctl] (c) at (0,-1.5) {$B_3$}; \node[right=4pt of c,font=\footnotesize] {tachada: la controla otro predictor};
+\end{tikzpicture}
+\caption{Fuentes de variación de cada predictor en las cuatro combinaciones de centrado.}
+\label{fig:esquema}
+\end{figure}
+
+La misma información en forma de tabla:
+\[
+\renewcommand{\arraystretch}{1.4}
+\begin{array}{l|lll}
+ & X_{ijk}\ (\text{N1}) & \bar X_{\cdot jk}\ (\text{N2}) & \bar X_{\cdot\cdot k}\ (\text{N3})\\\hline
+\text{CGM1/CGM2} & W_1\ \cancel{B_2}\ \cancel{B_3} \to \gw & B_2^{*}\ \cancel{B_3} \to \gbb-\gw & B_3^{*} \to \gbc-\gbb\\
+\text{CWC1/CWC2} & W_1 \to \gw & B_2 \to \gbb & B_3 \to \gbc\\
+\text{CGM1/CWC2} & W_1\ \cancel{B_2}\ \cancel{B_3} \to \gw & B_2^{*} \to \gbb-\gw & B_3^{*} \to \gbc-\gw\\
+\text{CWC1/CGM2} & W_1 \to \gw & B_2\ \cancel{B_3} \to \gbb & B_3^{*} \to \gbc-\gbb
+\end{array}
+\]
+
+\paragraph{¿Por qué el coeficiente de N3 en CGM1/CGM2 compara con N2 y no con N1?}
+La fuente $B_3$ está en los tres predictores. El efecto total de $B_3$ es la \emph{suma} de los tres coeficientes: $\gamma_{100}+\gamma_{010}+\gamma_{001} = \gbc$. Como $\gamma_{100}+\gamma_{010} = \gbb$, queda $\gamma_{001} = \gbc - \gbb$. En CGM1/CWC2, en cambio, $B_3$ solo está en N1 y N3, así que $\gamma_{001} = \gbc - \gw$.
+
+\subsection{¿Qué combinación usar? Según la pregunta de investigación}
+
+\begin{table}[!htbp]
+\centering
+\caption{Combinación que entrega directamente cada efecto (basado en Brincks et al., 2016, Fig.\ 1 y Tabla 3).}
+\label{tab:preguntas}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Nivel & Pregunta & Estimación directa \\
+\midrule
+1 & Efecto within del niño & cualquiera (las cuatro dan lo mismo) \\
+2 & Efecto específico de la sala ($\gbb$) & CWC en N1 (CWC1/CWC2 o CWC1/CGM2) \\
+2 & Efecto de la sala más allá del niño ($\gbb-\gw$) & CGM en N1 (CGM1/CGM2 o CGM1/CWC2) \\
+3 & Efecto específico de la escuela ($\gbc$) & CWC1/CWC2 \\
+3 & Escuela más allá de la sala ($\gbc-\gbb$) & CGM en N2 (CGM1/CGM2 o CWC1/CGM2) \\
+3 & Escuela más allá del niño ($\gbc-\gw$) & CGM1/CWC2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La ventaja de elegir la combinación que da el efecto \emph{directamente} es que el software entrega su error estándar y su valor $p$ sin tener que calcular contrastes.
+
+\subsection{Pendientes aleatorias en tres niveles}
+
+\paragraph{Lo que dice Brincks et al.} Con solo interceptos aleatorios, las cuatro combinaciones son equivalentes también en sus varianzas. Con pendientes aleatorias eso cambia:
+\begin{itemize}
+  \item \textbf{Pendiente aleatoria solo en N1:} CWC1/CWC2 y CWC1/CGM2 son equivalentes entre sí, y CGM1/CGM2 y CGM1/CWC2 también. Pero los modelos con CWC en N1 \textbf{no} son equivalentes a los que usan CGM en N1 (igual que en 2 niveles, según Kreft et al., 1995).
+  \item \textbf{Pendientes aleatorias en N1 y N2:} ninguna de las cuatro es equivalente en sus varianzas.
+  \item En ambos casos, los \textbf{efectos fijos} siguen siendo equivalentes en sus valores esperados.
+\end{itemize}
+
+\paragraph{Aplicando la lógica de la conflación aleatoria.} Esto es una extensión: Brincks et al.\ no lo tratan, y se aplica el mismo principio de Guo et al.\ y de Rights y Sterba (2023) que vimos en la Sección~\ref{sec:random-cc}. Si la pendiente de $X$ varía entre salas y $X$ va con CGM, ese único efecto aleatorio multiplica $W_1 + B_2 + B_3$ a la vez, y su varianza mezcla heterogeneidad within con heterocedasticidad entre salas y escuelas. Para que la pendiente aleatoria represente solo la variación del efecto \emph{within}, se pone sobre la variable \textbf{CWC de nivel 1} ($\Xijk-\Xjk$). La parte fija se puede especificar con cualquiera de las cuatro combinaciones.
+
+% =====================================================================
+\section{Comparación: clasificación cruzada vs.\ jerárquico}
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & Clasificación cruzada (persona $\times$ ítem) & Jerárquico de 3 niveles (niño $\subset$ sala $\subset$ escuela) \\
+\midrule
+Relación entre clusters & paralelos, no anidados & anidados \\
+Fuentes de variación de $X$ & within, between J, between K & $W_1$, $B_2$, $B_3$ \\
+CWC del nivel 1 & resta \emph{ambas} medias: $x-\xj-\xk$ & resta solo la media inmediatamente superior: $X-\Xjk$ \\
+Centrado de las medias & no se centran entre sí (son paralelas) & la media de sala se puede centrar en la de escuela (CWC2) \\
+Combinaciones & completo, parcial o contextual & CGM/CWC en N1 $\times$ CGM/CWC en N2 = 4 \\
+Contextual & between $-$ within & entre niveles adyacentes; pseudo si se salta uno \\
+Pendiente aleatoria recomendada & sobre $x$ totalmente centrada & sobre $X$ con CWC1 (extensión) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Glosario rápido}
+
+\begin{description}[leftmargin=0.8em,style=nextline]
+  \item[CGM] Centrado en la gran media: $X-\Xg$. No separa niveles, solo desplaza.
+  \item[CWC] Centrado dentro del contexto o cluster: se resta la media del cluster. Separa niveles.
+  \item[Conflación (fija)] Una sola pendiente que mezcla efectos de distintos niveles.
+  \item[Conflación aleatoria] Un mismo efecto aleatorio impuesto a partes de $X$ que deberían variar distinto.
+  \item[Efecto contextual] Diferencia entre el efecto de un nivel y el del nivel inferior adyacente. Es el efecto del contexto manteniendo constante el valor individual.
+  \item[Pseudo-contextual] Contextual que compara niveles no adyacentes (N3 vs.\ N1 en CGM1/CWC2).
+  \item[Modelo híbrido] Parte fija contextual, o cualquier otra, con pendientes aleatorias sobre la variable centrada en las medias de cluster.
+\end{description}
+
+% =====================================================================
+\appendix
+\section{Construir las variables en R}
+
+\textbf{Jerárquico de 3 niveles} (datos en formato largo; columnas \texttt{X}, \texttt{sala}, \texttt{escuela}):
+\begin{lstlisting}[language=R]
+d$X_sala    <- ave(d$X, d$sala)       # media de la sala
+d$X_escuela <- ave(d$X, d$escuela)    # media de la escuela
+X_gran      <- mean(d$X)
+
+# CGM y CWC en cada nivel
+d$X_cgm1 <- d$X - X_gran
+d$X_cwc1 <- d$X - d$X_sala
+d$S_cgm2 <- d$X_sala - X_gran
+d$S_cwc2 <- d$X_sala - d$X_escuela
+d$E_cgm3 <- d$X_escuela - X_gran
+
+library(lme4)
+# CWC1/CWC2: efectos específicos de cada nivel
+m_cwc <- lmer(Y ~ X_cwc1 + S_cwc2 + E_cgm3 + (1 | escuela/sala), data = d)
+# CGM1/CGM2: efectos contextuales
+m_cgm <- lmer(Y ~ X_cgm1 + S_cgm2 + E_cgm3 + (1 | escuela/sala), data = d)
+# Pendiente aleatoria within entre salas, sin conflación aleatoria (extensión)
+m_rs  <- lmer(Y ~ X_cwc1 + S_cwc2 + E_cgm3 + (1 | escuela) + (1 + X_cwc1 | sala), data = d)
+\end{lstlisting}
+Nota: el código usa la gran media de los niños (\texttt{mean(d\$X)}) y supone que los códigos de sala no se repiten entre escuelas.
+
+\textbf{Clasificación cruzada} (columnas \texttt{x}, \texttt{persona}, \texttt{item}):
+\begin{lstlisting}[language=R]
+d$x_per  <- ave(d$x, d$persona)
+d$x_item <- ave(d$x, d$item)
+d$x_full <- d$x - d$x_per - d$x_item     # centrado completo
+d$x_parc <- d$x - d$x_per                # centrado parcial (por persona)
+
+# Opción 1 + pendientes aleatorias sin conflación (Ec. 13 simplificada)
+m1 <- lmer(y ~ x_full + x_per + x_item + (1 + x_full | persona) + (1 + x_full | item), data = d)
+# Modelo híbrido: fijos contextuales, aleatorios sobre x_full
+m_h <- lmer(y ~ x + x_per + x_item + (1 + x_full | persona) + (1 + x_full | item), data = d)
+\end{lstlisting}
+Guo et al.\ (2024, Apéndice C) entregan la función \texttt{cc.gmc} para hacer esto de forma automática con cualquier número de clasificaciones. Ojo: el modelo híbrido requiere tener en los datos tanto \texttt{x} como \texttt{x\_full}.
+
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+\small\sloppy
+\begin{itemize}[leftmargin=1em,label={}]
+  \item Brincks, A. M., Enders, C. K., Llabre, M. M., Bulotsky-Shearer, R. J., Prado, G., \& Feaster, D. J. (2016). Centering predictor variables in three-level contextual models. \emph{Multivariate Behavioral Research}. \url{https://doi.org/10.1080/00273171.2016.1256753}
+  \item Guo, Y., Dhaliwal, J., \& Rights, J. D. (2024). Disaggregating level-specific effects in cross-classified multilevel models. \emph{Behavior Research Methods, 56}, 3023--3057. \url{https://doi.org/10.3758/s13428-023-02238-7}
+  \item Rights, J. D., \& Sterba, S. K. (2023). Citado en Guo et al.\ (2024) por el modelo híbrido y la conflación aleatoria en modelos jerárquicos.
+\end{itemize}
+
+\end{document}

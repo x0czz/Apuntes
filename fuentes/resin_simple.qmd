@@ -1,0 +1,185 @@
+---
+title: "ResIN explicado simple"
+author: "Nicolas Outerbridge"
+date: 2026-12-10
+lang: es
+bibliography: references.bib
+link-citations: true
+format:
+  pdf:
+    pdf-engine: xelatex
+    documentclass: scrartcl
+    papersize: letter
+    fontsize: 11pt
+    linestretch: 1.25
+    geometry:
+      - margin=2.5cm
+    toc: true
+    toc-depth: 1
+    toc-title: "Contenido"
+    number-sections: true
+    colorlinks: true
+    fig-pos: "H"
+    include-in-header:
+      text: |
+        \usepackage{float}
+        \setlength{\emergencystretch}{3em}
+execute:
+  eval: false
+---
+
+# Resumen
+
+ResIN (*Response Item Networks*) construye un mapa de las respuestas de una encuesta según qué tan seguido las elige la misma gente. Las respuestas que se eligen juntas quedan cerca y las que casi nunca se eligen juntas quedan lejos. La forma de ese mapa permite describir cómo se organizan las opiniones de una población: si existen bloques, dónde se ubican las posturas neutrales y qué posturas conectan a grupos distintos [@carpentras2024].
+
+El método no agrupa personas, sino respuestas. Las personas pueden ubicarse después en el mapa a partir de las respuestas que eligieron.
+
+# De preguntas a puntos en el mapa
+
+Imaginemos una encuesta con dos preguntas, cada una con tres opciones:
+
+- "El aborto debería ser legal": a favor, neutral, en contra.
+- "Debería haber más control de armas": a favor, neutral, en contra.
+
+Un análisis tradicional trataría cada pregunta como una sola variable. ResIN, en cambio, separa cada opción de respuesta y la convierte en un punto propio del mapa, llamado **nodo**. Con dos preguntas de tres opciones hay seis nodos: "Aborto: a favor", "Aborto: neutral", "Aborto: en contra", y los tres equivalentes para armas.
+
+Para ello, cada opción se transforma en una variable dicotómica (codificación *dummy*) que indica si la persona eligió o no esa opción:
+
+| Persona | Aborto: a favor | Aborto: neutral | Aborto: en contra | Armas: a favor | Armas: neutral | Armas: en contra |
+|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| Ana | sí | no | no | sí | no | no |
+| Beto | sí | no | no | no | sí | no |
+| Carla | no | no | sí | no | sí | no |
+
+: Cada opción de respuesta se convierte en una variable dicotómica.
+
+# Qué respuestas van juntas
+
+A partir de esas variables, ResIN evalúa para cada par de respuestas de preguntas distintas si las personas que eligieron una de ellas también eligieron la otra con más frecuencia de la que cabría esperar por azar.
+
+- Si la frecuencia conjunta es **mayor que la esperada por azar**, las dos respuestas quedan unidas por un enlace. Mientras mayor la diferencia, más fuerte el enlace.
+- Si es **igual o menor que la esperada por azar**, no hay enlace.
+
+Técnicamente, esa medida es una correlación entre las variables dicotómicas. Para efectos de interpretación, puede entenderse como el grado en que dos respuestas son compartidas por las mismas personas.
+
+Las opciones de una misma pregunta no se conectan entre sí, porque son mutuamente excluyentes: nadie puede elegir "a favor" y "en contra" en la misma pregunta.
+
+# Del conjunto de enlaces al mapa
+
+Para convertir los enlaces en un mapa, ResIN utiliza un **algoritmo de fuerzas**, específicamente el de Fruchterman y Reingold [@fruchterman1991]. Este algoritmo trata la red como un sistema físico con dos tipos de fuerza:
+
+- **Repulsión.** Todos los nodos se repelen entre sí, con más intensidad mientras más cerca están. Esto evita que se superpongan.
+- **Atracción.** Cada enlace funciona como un resorte que acerca a los dos nodos que conecta. La atracción aumenta con la distancia y con la fuerza del enlace: dos respuestas fuertemente asociadas se atraen más que dos débilmente asociadas.
+
+El algoritmo parte de posiciones aleatorias y ajusta la ubicación de cada nodo en sucesivas iteraciones, con desplazamientos cada vez menores, hasta alcanzar un equilibrio entre ambas fuerzas. Las posiciones de equilibrio son las coordenadas del mapa.
+
+En la práctica, el procedimiento está implementado en el paquete `ResIN` para R [@warncke2026], cuya función principal, `ResIN()`, realiza todos los pasos:
+
+1. **Codificación dummy** de las respuestas, con la función `dummy_cols()` del paquete `fastDummies`.
+2. **Cálculo de las correlaciones** entre las variables dicotómicas, por defecto con el coeficiente de Pearson.
+3. **Eliminación de los enlaces negativos** y de los enlaces entre opciones de una misma pregunta; opcionalmente, también de los enlaces no significativos.
+4. **Ubicación de los nodos** con el algoritmo de Fruchterman-Reingold, mediante la función `layout_with_fr()` del paquete `igraph`.
+5. **Rotación del mapa** con un análisis de componentes principales, de modo que la dirección en que más se extiende la red quede en el eje horizontal. El argumento `left_anchor` permite fijar qué respuesta aparece a la izquierda, y `seed` fija el punto de partida aleatorio para que el resultado sea reproducible.
+
+El artículo metodológico original implementó el mismo procedimiento en Python con la biblioteca `networkx` [@carpentras2024].
+
+![Ejemplo con dos preguntas. Las posturas "a favor" quedan juntas a la derecha y las "en contra" a la izquierda. El neutral del aborto tiene un enlace débil con "Armas: neutral" y otro muy débil con "Armas: en contra", pero ninguno con "Armas: a favor"; por eso queda más cerca de las posturas en contra. Elaboración propia.](img_resin/s_red_ejemplo.png){#fig-red width="100%"}
+
+La @fig-red ilustra un aspecto central del método: la ubicación de las respuestas neutrales no se define de antemano. Quedan donde las sitúan sus enlaces, es decir, cerca de las respuestas con las que comparten personas. De este modo, ResIN puede mostrar que las posturas neutrales de un tema se asemejan más a uno de los grupos.
+
+# El parámetro $\theta$: la posición latente de cada persona
+
+En la literatura sobre ResIN y sobre Teoría de Respuesta al Ítem (IRT) se usa la letra griega $\theta$ ("theta") para designar la posición de una persona en un **rasgo latente**, es decir, una característica que no se observa directamente, como su orientación ideológica.
+
+$\theta$ no es una variable de la base de datos: se infiere a partir de las respuestas de la persona. Puede representarse como un continuo horizontal, con las personas más conservadoras en un extremo y las más progresistas en el otro; $\theta$ es la ubicación de cada persona en ese continuo.
+
+El eje horizontal de un mapa ResIN corresponde a ese mismo continuo, pero aplicado a las respuestas en lugar de a las personas.
+
+# La curva característica
+
+Para cada respuesta puede trazarse una **curva característica**, que indica la probabilidad de que una persona elija esa respuesta según su posición en el continuo latente.
+
+![Curva característica de la respuesta "de acuerdo con que el aborto sea legal". La persona A, en el extremo conservador, casi nunca la elige; la persona B, en el centro, la elige con probabilidad del 50%; la persona C, en el lado progresista, casi siempre. Elaboración propia.](img_resin/s_curva.png){#fig-curva width="90%"}
+
+Dos propiedades de la curva son relevantes:
+
+- **Ubicación.** El punto en que la curva alcanza el 50% indica dónde se sitúa la respuesta en el continuo. Si ese punto está muy a la derecha, solo las personas más progresistas la eligen; si está a la izquierda, la elige la mayoría.
+- **Pendiente.** Una curva empinada pasa rápidamente de una probabilidad baja a una alta, lo que indica que la pregunta distingue bien entre personas con posiciones parecidas. Una curva plana distingue poco.
+
+## Preguntas con cinco opciones
+
+Cuando la pregunta tiene cinco opciones, desde "muy en desacuerdo" hasta "muy de acuerdo", cada opción tiene su propia curva (@fig-likert). Las opciones extremas predominan en los bordes del continuo; las intermedias tienen forma de campana y predominan en el centro.
+
+![Curvas características de las cinco opciones de una pregunta tipo Likert. En la franja inferior, la posición promedio en el continuo de las personas que eligen cada respuesta. Elaboración propia.](img_resin/s_likert.png){#fig-likert width="100%"}
+
+La franja inferior de la figura muestra la posición promedio, en el continuo latente, de las personas que eligen cada respuesta. @carpentras2024 demostraron que la coordenada horizontal que ResIN asigna a cada respuesta coincide estrechamente con esa posición. Por esta razón, el mapa no es una representación arbitraria: ordena las respuestas según la posición de quienes las eligen.
+
+# El solapamiento
+
+El concepto de solapamiento conecta las curvas características con los enlaces del mapa. Consideremos dos respuestas de preguntas distintas, por ejemplo "Aborto: de acuerdo" y "Armas: de acuerdo", cada una con su curva sobre el mismo continuo.
+
+- Si ambas curvas se concentran en **la misma zona** del continuo, las mismas personas tienden a elegir ambas respuestas: las curvas se solapan.
+- Si se concentran en **zonas opuestas**, casi nadie elige ambas: las curvas prácticamente no se solapan.
+
+![Izquierda: dos respuestas ubicadas en zonas cercanas. El área gris representa a las personas que eligen ambas; al ser amplia, las respuestas quedan unidas por un enlace. Derecha: dos respuestas ubicadas en zonas opuestas; el área gris casi desaparece y no hay enlace. Elaboración propia.](img_resin/s_solapamiento.png){#fig-solap width="100%"}
+
+El solapamiento es, entonces, la proporción de personas que comparten dos respuestas porque ambas respuestas corresponden a la misma zona del continuo latente. Mientras mayor el solapamiento, más fuerte el enlace y más cercanas quedan las respuestas en el mapa.
+
+::: {.callout-note title="Por qué se descartan los enlaces negativos"}
+Cuando dos curvas ya no se solapan, alejarlas todavía más casi no modifica la asociación entre ellas. En consecuencia, saber que dos respuestas no van juntas aporta poca información sobre la distancia que las separa. Por eso ResIN se apoya solo en las asociaciones positivas para ubicar los nodos [@carpentras2024].
+:::
+
+# Cómo leer un mapa ResIN
+
+En un ejemplo con más preguntas, el mapa adopta la forma de la @fig-sim.
+
+![Mapa ResIN de seis preguntas con datos simulados. Los círculos corresponden a preguntas políticas; los cuadrados, a una pregunta sobre música country. El tono va de negro ("muy en desacuerdo") a blanco ("muy de acuerdo"). Elaboración propia.](img_resin/fig_resin_simulada.png){#fig-sim width="100%"}
+
+Se sugiere examinar los siguientes elementos, en este orden:
+
+1. **El eje horizontal.** Representa la dimensión principal del sistema de actitudes. En el ejemplo, va de las respuestas "en desacuerdo" a la izquierda a las "de acuerdo" a la derecha.
+2. **Los grupos.** Las respuestas cercanas y densamente conectadas forman bloques: posturas que tienden a sostenerse simultáneamente. En el ejemplo se observan dos bloques.
+3. **La ubicación de las respuestas neutrales.** Pueden situarse al centro, junto a uno de los bloques o formar un grupo propio.
+4. **Las asimetrías.** En la pregunta sobre música country, la opción "muy de acuerdo" se ubica dentro del bloque de la derecha, porque ese grupo la elige de forma consistente; las otras cuatro opciones quedan dispersas a la izquierda, porque el resto de las personas responde sin un patrón definido. Esto indica una asimetría: un grupo tiene una postura definida y el otro no.
+5. **La forma general.** Una red alargada en el eje horizontal indica opiniones alineadas en una sola dimensión, es decir, polarización. Una red de forma circular indica escasa estructura.
+
+::: {.callout-note title="Precauciones de interpretación"}
+El eje vertical es secundario y no debe interpretarse con la misma confianza que el horizontal. Además, la ausencia de un enlace entre dos respuestas no implica que sean opuestas; puede indicar simplemente que no comparten personas.
+:::
+
+# Aplicaciones
+
+ResIN permite abordar preguntas sobre la organización de las opiniones en una población:
+
+- **Estructura.** ¿Las opiniones se organizan en un eje, en varios bloques o carecen de estructura? En Estados Unidos, todas las respuestas neutrales sobre temas políticos quedaron dentro del bloque republicano [@luders2024].
+- **Asimetría entre grupos.** ¿Un grupo sostiene posturas más definidas que otro?
+- **Cambio en el tiempo.** Entre 2000 y 2020, las opiniones políticas en Estados Unidos pasaron de una estructura difusa a dos bloques claramente separados, fenómeno que los autores describen como un "huevo roto" [@chen2025].
+- **Roles de las posturas.** Algunas respuestas funcionan como anclas de un grupo y otras como puentes entre grupos [@chen2025].
+- **Consecuencias.** En el caso de las vacunas, los países donde las posturas favorables estaban más aisladas del resto del sistema registraron después descensos en sus tasas de vacunación [@carpentras2022].
+
+El método no permite establecer relaciones causales, requiere varias preguntas sobre un mismo dominio y no analiza relaciones entre personas.
+
+# Glosario
+
+**Algoritmo de fuerzas.** Procedimiento que ubica los nodos del mapa mediante un equilibrio entre atracción (por los enlaces) y repulsión (entre todos los nodos).
+
+**Asimetría.** Situación en que los grupos no son equivalentes: uno sostiene una postura definida sobre un tema y el otro no.
+
+**Curva característica.** Curva que indica la probabilidad de elegir una respuesta según la posición de la persona en el continuo latente.
+
+**Eje horizontal (dimensión principal).** Dirección en que más se extiende la red; representa el continuo latente principal.
+
+**Enlace.** Conexión entre dos respuestas que tienden a ser elegidas por las mismas personas.
+
+**Nodo.** Cada punto del mapa; corresponde a una opción de respuesta de una pregunta.
+
+**Solapamiento.** Proporción de personas que comparten dos respuestas porque ambas corresponden a la misma zona del continuo latente.
+
+**$\theta$ (theta).** Posición de una persona en un rasgo latente, como su orientación ideológica.
+
+# Lecturas complementarias
+
+La versión extendida, con fórmulas y detalles técnicos, se encuentra en el documento *ResIN: Redes de Ítems-Respuesta. Guía de estudio en profundidad*.
+
+::: {#refs}
+:::

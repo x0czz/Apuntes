@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{threeparttable}
+\renewcommand{\tablename}{Tabla}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\newcommand{\sig}[1]{$^{#1}$}
+
+\begin{document}
+
+{\Large\bfseries Ejercicio: interpretar modelos de tres niveles con distinto centrado}\\[0.3em]
+{\small Datos ficticios · Diseño comparado de corte transversal repetido}
+
+\textbf{Contexto.} Una encuesta aplicada en 24 países, en 5 olas, con muestras nuevas en cada ola (120 encuestas país-año; 84.000 personas).
+\begin{itemize}[itemsep=0pt]
+  \item $Y$ = confianza en las instituciones (0--10).
+  \item $X$ = percepción de corrupción (1--5), medida en cada persona.
+  \item $\bar X_{tj}$ = media de $X$ en la encuesta del país $j$ en el año $t$; $\bar X_j$ = media del país en todas sus olas; $\bar X$ = gran media.
+\end{itemize}
+Todos los modelos incluyen interceptos aleatorios de país y de país-año (diseño D), dummies de ola y controles por edad y sexo. Cada modelo usa una combinación distinta de centrado: \textbf{tu tarea es identificarla} a partir de las variables incluidas.
+
+\begin{table}[h]
+\centering
+\small
+\begin{threeparttable}
+\caption{Confianza en las instituciones. Coeficientes y errores estándar (entre paréntesis).}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & M1 & M2 & M3 & M4 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Efectos fijos}} \\
+Intercepto                                  & 4.79\sig{***} & 4.80\sig{***} & 4.81\sig{***} & 4.78\sig{***} \\
+                                            & (0.19) & (0.19) & (0.19) & (0.19) \\[3pt]
+N1: Percepción de corrupción (CGM1)              & $-0.35$\sig{***} &  &  & $-0.35$\sig{***} \\
+                                            & (0.02) &  &  & (0.02) \\[3pt]
+N1: Percepción de corrupción (CWC1)              &  & $-0.35$\sig{***} & $-0.35$\sig{***} &  \\
+                                            &  & (0.02) & (0.02) &  \\[3pt]
+N2: Media país-año (CGM2)                        &  &  & $-0.15$\sig{*} & $0.20$\sig{**} \\
+                                            &  &  & (0.07) & (0.07) \\[3pt]
+N2: Media país-año (CWC2)                        & $0.20$\sig{**} & $-0.15$\sig{*} &  &  \\
+                                            & (0.07) & (0.07) &  &  \\[3pt]
+N3: Media del país (CGM3)                        & $-0.55$\sig{**} & $-0.90$\sig{***} & $-0.75$\sig{***} & $-0.75$\sig{***} \\
+                                            & (0.18) & (0.18) & (0.19) & (0.19) \\[3pt]
+Edad (décadas)                              & 0.06\sig{***} & 0.06\sig{***} & 0.06\sig{***} & 0.06\sig{***} \\
+                                            & (0.01) & (0.01) & (0.01) & (0.01) \\[3pt]
+Mujer                                       & 0.11\sig{***} & 0.11\sig{***} & 0.11\sig{***} & 0.11\sig{***} \\
+                                            & (0.02) & (0.02) & (0.02) & (0.02) \\[3pt]
+Dummies de ola                              & Sí & Sí & Sí & Sí \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Efectos aleatorios (varianzas)}} \\
+País ($\sigma^2_{u}$)                       & 0.85 & 0.85 & 0.85 & 0.85 \\
+País-año ($\sigma^2_{r}$)                   & 0.12 & 0.12 & 0.12 & 0.12 \\
+Individuo ($\sigma^2_{e}$)                  & 4.10 & 4.10 & 4.10 & 4.10 \\
+\midrule
+Deviance ($-2LL$)                           & 361\,204 & 361\,204 & 361\,204 & 361\,204 \\
+N personas / país-años / países             & \multicolumn{4}{c}{84.000 / 120 / 24} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item El número indica el nivel de la variable: CGM1/CWC1 = nivel 1 (persona); CGM2/CWC2 = nivel 2 (país-año); CGM3 = nivel 3 (país). CGM = centrado en la gran media; CWC = centrado dentro del cluster inmediatamente superior.
+\item \sig{*}$p<0.05$; \sig{**}$p<0.01$; \sig{***}$p<0.001$. Datos ficticios.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section*{Preguntas}
+\begin{enumerate}[itemsep=2pt]
+  \item Identifica la combinación de centrado de cada modelo (M1 a M4). Escribe cómo se construye cada variable.
+  \item Para cada coeficiente de percepción, media país-año y media del país, di qué efecto estima (within, between específico, contextual o pseudo-contextual) y escríbelo en función de $\gamma_w$, $\gamma_{b2}$ y $\gamma_{b3}$.
+  \item Interpreta el coeficiente de la percepción individual. ¿Por qué es idéntico en los cuatro modelos, esté con CGM o con CWC?
+  \item La media país-año es $-0.15$ en M2 y $+0.20$ en M4. ¿Se contradicen? Interpreta ambos.
+  \item La media del país es $-0.90$ en M2 y $-0.75$ en M4. ¿Qué estima cada uno y por qué difieren?
+  \item ¿Qué significa la media del país en M1 ($-0.55$)? ¿Con qué nivel se compara el país?
+  \item A partir de M4, calcula el efecto between-país ($\gamma_{b3}$). Haz lo mismo a partir de M1.
+  \item ¿Por qué la deviance y las varianzas son iguales en los cuatro modelos? ¿Seguiría siendo así con una pendiente aleatoria de $X$?
+  \item Una investigadora pregunta: ``Cuando aumenta la corrupción percibida en un país, ¿cae la confianza en ese país?''. ¿Qué coeficiente, y de qué modelo, responde directamente?
+  \item Si se quitara el intercepto aleatorio de país-año (diseño B), ¿qué error estándar esperarías que cambie más, y hacia dónde?
+\end{enumerate}
+
+\newpage
+\section*{Pauta}
+\begin{enumerate}[itemsep=4pt]
+  \item \textbf{Identificación.}
+  \begin{itemize}[itemsep=0pt]
+    \item \textbf{M1 = CGM1/CWC2}: $X-\bar X$; \ $\bar X_{tj}-\bar X_j$; \ $\bar X_j-\bar X$.
+    \item \textbf{M2 = CWC1/CWC2}: $X-\bar X_{tj}$; \ $\bar X_{tj}-\bar X_j$; \ $\bar X_j-\bar X$.
+    \item \textbf{M3 = CWC1/CGM2}: $X-\bar X_{tj}$; \ $\bar X_{tj}-\bar X$; \ $\bar X_j-\bar X$.
+    \item \textbf{M4 = CGM1/CGM2}: $X-\bar X$; \ $\bar X_{tj}-\bar X$; \ $\bar X_j-\bar X$.
+  \end{itemize}
+  La media del país va siempre con CGM, porque no hay un nivel superior.
+  \item \textbf{Qué estima cada coeficiente.}\\[2pt]
+  {\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lllll@{}}
+  \toprule
+   & M1 (CGM1/CWC2) & M2 (CWC1/CWC2) & M3 (CWC1/CGM2) & M4 (CGM1/CGM2) \\
+  \midrule
+  Percepción & $\gamma_w$ within & $\gamma_w$ within & $\gamma_w$ within & $\gamma_w$ within \\
+  Media país-año & $\gamma_{b2}-\gamma_w$ contextual & $\gamma_{b2}$ between & $\gamma_{b2}$ between & $\gamma_{b2}-\gamma_w$ contextual \\
+  Media país & $\gamma_{b3}-\gamma_w$ pseudo-cont. & $\gamma_{b3}$ between & $\gamma_{b3}-\gamma_{b2}$ contextual & $\gamma_{b3}-\gamma_{b2}$ contextual \\
+  \bottomrule
+  \end{tabular}}\\[3pt]
+  Valores implícitos: $\gamma_w=-0.35$, $\gamma_{b2}=-0.15$, $\gamma_{b3}=-0.90$.
+  \item \textbf{Within.} Dentro de una misma encuesta (país-año), quien percibe 1 punto más de corrupción que el promedio de su encuesta tiene 0.35 puntos menos de confianza. Es idéntico porque las medias de país-año y de país están en todos los modelos: absorben la variación de los niveles superiores, aunque la $X$ individual esté con CGM.
+  \item \textbf{No se contradicen.} En M2 (CWC en N2), $-0.15$ es el \textbf{between país-año}, que es \textbf{longitudinal}: en los años en que la corrupción percibida promedio de un país sube 1 punto respecto de su promedio histórico, la confianza media baja 0.15. En M4 (CGM en N1 y N2), $+0.20$ es el \textbf{contextual de N2}: $\gamma_{b2}-\gamma_w = -0.15+0.35$. Entre dos personas con la \emph{misma} percepción propia, la que responde en un país-año con más corrupción percibida promedio tiene 0.20 más de confianza. Es decir, el efecto agregado del año es menos negativo que el individual. No significa que la corrupción aumente la confianza.
+  \item En M2 es el \textbf{between-país} ($\gamma_{b3}=-0.90$), que es \textbf{transversal}: países con 1 punto más de corrupción percibida promedio tienen 0.90 menos de confianza media. En M4 es el \textbf{contextual de N3} ($\gamma_{b3}-\gamma_{b2}=-0.90+0.15=-0.75$): el país más allá del país-año. Difieren porque en M4 la media país-año con CGM contiene variación entre países ($B_3$) y se lleva parte del efecto. En M3 sale el mismo $-0.75$ por la misma razón.
+  \item \textbf{Pseudo-contextual}: $\gamma_{b3}-\gamma_w=-0.90+0.35=-0.55$. Con la misma percepción \emph{propia}, estar en un país con 1 punto más de media se asocia a 0.55 menos de confianza. Compara el país con la \emph{persona} y se salta el país-año. Con CWC en N2, la media país-año no contiene variación entre países, así que la única variable que la comparte con el país es la $X$ individual con CGM.
+  \item Desde M4: $\gamma_{b3}=\gamma_{001}+\gamma_{010}+\gamma_{100}=-0.75+0.20-0.35=-0.90$. Desde M1: $\gamma_{b3}=\gamma_{001}+\gamma_{100}=-0.55-0.35=-0.90$.
+  \item Son el \textbf{mismo modelo reparametrizado}: las cuatro combinaciones generan el mismo espacio de predictores y solo cambia qué combinación lineal se estima directamente. Con solo interceptos aleatorios, el ajuste y las varianzas son idénticos. Con una pendiente aleatoria de $X$, los modelos con CWC1 (M2, M3) dejan de ser equivalentes a los con CGM1 (M1, M4) en su parte aleatoria (Brincks et al., 2016). Además, poner la pendiente aleatoria sobre la $X$ con CGM produce conflación aleatoria.
+  \item La \textbf{media país-año en M2 o M3} ($-0.15$, $p<0.05$): es el efecto longitudinal dentro del país.
+  \item El de la \textbf{media país-año}, el predictor que varía entre país-años. Sin el intercepto aleatorio de país-año, el modelo trata a las $\sim$700 personas de cada encuesta como información independiente sobre ese año, y su error estándar saldría \textbf{demasiado pequeño}. Por ejemplo, podría bajar de 0.07 a algo cercano a 0.01, y los efectos parecerían más significativos de lo que son (Schmidt-Catran y Fairbrother, 2016).
+\end{enumerate}
+
+\end{document}
