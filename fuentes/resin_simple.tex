@@ -71,7 +71,6 @@
 
 
 \usepackage{longtable,booktabs,array}
-\newcounter{none} % for unnumbered tables
 \usepackage{calc} % for calculating minipage widths
 % Correct order of tables after \paragraph or \subparagraph
 \usepackage{etoolbox}
@@ -133,13 +132,13 @@
 \newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
 
 \ifLuaTeX
-\usepackage[bidi=basic,shorthands=off]{babel}
+\usepackage[bidi=basic]{babel}
 \else
-\usepackage[bidi=default,shorthands=off]{babel}
+\usepackage[bidi=default]{babel}
 \fi
-\ifLuaTeX
-  \usepackage{selnolig} % disable illegal ligatures
-\fi
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
 
 
 \setlength{\emergencystretch}{3em} % prevent overfull lines
@@ -216,7 +215,7 @@
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 \hypersetup{
-  pdftitle={ResIN explicado simple},
+  pdftitle={ResIN},
   pdfauthor={Nicolas Outerbridge},
   pdflang={es},
   colorlinks=true,
@@ -227,7 +226,7 @@
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{ResIN explicado simple}
+\title{ResIN}
 \author{Nicolas Outerbridge}
 \date{2026-12-10}
 \begin{document}
@@ -235,6 +234,7 @@
 
 \renewcommand*\contentsname{Contenido}
 {
+\hypersetup{linkcolor=}
 \setcounter{tocdepth}{1}
 \tableofcontents
 }
@@ -248,8 +248,8 @@ gente. Las respuestas que se eligen juntas quedan cerca y las que casi
 nunca se eligen juntas quedan lejos. La forma de ese mapa permite
 describir cómo se organizan las opiniones de una población: si existen
 bloques, dónde se ubican las posturas neutrales y qué posturas conectan
-a grupos distintos (\citeproc{ref-carpentras2024}{Carpentras et~al.
-2024}).
+a grupos distintos (\citeproc{ref-carpentras2024}{Carpentras, Lueders, y
+Quayle 2024}).
 
 El método no agrupa personas, sino respuestas. Las personas pueden
 ubicarse después en el mapa a partir de las respuestas que eligieron.
@@ -411,7 +411,7 @@ cuya función principal, \texttt{ResIN()}, realiza todos los pasos:
 
 El artículo metodológico original implementó el mismo procedimiento en
 Python con la biblioteca \texttt{networkx}
-(\citeproc{ref-carpentras2024}{Carpentras et~al. 2024}).
+(\citeproc{ref-carpentras2024}{Carpentras, Lueders, y Quayle 2024}).
 
 \begin{figure}[H]
 
@@ -518,9 +518,9 @@ propia.}
 \end{figure}%
 
 La franja inferior de la figura muestra la posición promedio, en el
-continuo latente, de las personas que eligen cada respuesta. Carpentras
-et~al. (\citeproc{ref-carpentras2024}{2024}) demostraron que la
-coordenada horizontal que ResIN asigna a cada respuesta coincide
+continuo latente, de las personas que eligen cada respuesta. Carpentras,
+Lueders, y Quayle (\citeproc{ref-carpentras2024}{2024}) demostraron que
+la coordenada horizontal que ResIN asigna a cada respuesta coincide
 estrechamente con esa posición. Por esta razón, el mapa no es una
 representación arbitraria: ordena las respuestas según la posición de
 quienes las eligen.
@@ -564,14 +564,14 @@ dos respuestas porque ambas respuestas corresponden a la misma zona del
 continuo latente. Mientras mayor el solapamiento, más fuerte el enlace y
 más cercanas quedan las respuestas en el mapa.
 
-\begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-note-color!10!white, colframe=quarto-callout-note-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Por qué se descartan los enlaces negativos}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+\begin{tcolorbox}[enhanced jigsaw, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Por qué se descartan los enlaces negativos}, colframe=quarto-callout-note-color-frame, breakable, rightrule=.15mm, left=2mm, toptitle=1mm, bottomrule=.15mm, toprule=.15mm, bottomtitle=1mm, opacitybacktitle=0.6, arc=.35mm, titlerule=0mm, opacityback=0, colbacktitle=quarto-callout-note-color!10!white, leftrule=.75mm, colback=white, coltitle=black]
 
 Cuando dos curvas ya no se solapan, alejarlas todavía más casi no
 modifica la asociación entre ellas. En consecuencia, saber que dos
 respuestas no van juntas aporta poca información sobre la distancia que
 las separa. Por eso ResIN se apoya solo en las asociaciones positivas
-para ubicar los nodos (\citeproc{ref-carpentras2024}{Carpentras et~al.
-2024}).
+para ubicar los nodos (\citeproc{ref-carpentras2024}{Carpentras,
+Lueders, y Quayle 2024}).
 
 \end{tcolorbox}
 
@@ -625,7 +625,7 @@ Se sugiere examinar los siguientes elementos, en este orden:
   polarización. Una red de forma circular indica escasa estructura.
 \end{enumerate}
 
-\begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-note-color!10!white, colframe=quarto-callout-note-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Precauciones de interpretación}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+\begin{tcolorbox}[enhanced jigsaw, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Precauciones de interpretación}, colframe=quarto-callout-note-color-frame, breakable, rightrule=.15mm, left=2mm, toptitle=1mm, bottomrule=.15mm, toprule=.15mm, bottomtitle=1mm, opacitybacktitle=0.6, arc=.35mm, titlerule=0mm, opacityback=0, colbacktitle=quarto-callout-note-color!10!white, leftrule=.75mm, colback=white, coltitle=black]
 
 El eje vertical es secundario y no debe interpretarse con la misma
 confianza que el horizontal. Además, la ausencia de un enlace entre dos
@@ -645,7 +645,8 @@ en una población:
   \textbf{Estructura.} ¿Las opiniones se organizan en un eje, en varios
   bloques o carecen de estructura? En Estados Unidos, todas las
   respuestas neutrales sobre temas políticos quedaron dentro del bloque
-  republicano (\citeproc{ref-luders2024}{Lüders et~al. 2024}).
+  republicano (\citeproc{ref-luders2024}{Lüders, Carpentras, y Quayle
+  2024}).
 \item
   \textbf{Asimetría entre grupos.} ¿Un grupo sostiene posturas más
   definidas que otro?
@@ -662,7 +663,7 @@ en una población:
   \textbf{Consecuencias.} En el caso de las vacunas, los países donde
   las posturas favorables estaban más aisladas del resto del sistema
   registraron después descensos en sus tasas de vacunación
-  (\citeproc{ref-carpentras2022}{Carpentras et~al. 2022}).
+  (\citeproc{ref-carpentras2022}{Carpentras, Lüders, y Quayle 2022}).
 \end{itemize}
 
 El método no permite establecer relaciones causales, requiere varias
@@ -703,8 +704,8 @@ La versión extendida, con fórmulas y detalles técnicos, se encuentra en
 el documento \emph{ResIN: Redes de Ítems-Respuesta. Guía de estudio en
 profundidad}.
 
-\protect\phantomsection\label{refs}
-\begin{CSLReferences}{1}{1}
+\phantomsection\label{refs}
+\begin{CSLReferences}{1}{0}
 \bibitem[\citeproctext]{ref-carpentras2022}
 Carpentras, Dino, Adrian Lüders, y Michael Quayle. 2022. {«Mapping the
 global opinion space to explain anti-vaccine attraction»}.
@@ -738,8 +739,8 @@ attitude-identity relationships in polarized political contexts»}.
 
 \bibitem[\citeproctext]{ref-warncke2026}
 Warncke, Philip, Dino Carpentras, Adrian Lüders, y Michael Quayle. 2026.
-\emph{Introducing {ResIN}: An applied tutorial to the
-{Response-Item-Networks} package for {R}}. Preprint, PsyArXiv.
+{«Introducing {ResIN}: An applied tutorial to the
+{Response-Item-Networks} package for {R}»}. Preprint, PsyArXiv.
 \url{https://osf.io/preprints/psyarxiv/7jvqc_v1}.
 
 \end{CSLReferences}

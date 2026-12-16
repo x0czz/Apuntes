@@ -20,45 +20,29 @@ date: 2026-12-09
 
 # Origen de la técnica {.seccion background-color="#8f1d21"}
 
-## ¿Qué es la dinámica de opiniones?
+## ResIN frente al BNA clásico
 
-Modelos computacionales que **simulan cómo cambian las opiniones** cuando las personas conversan entre sí. Ejemplo: el **modelo de Deffuant**.
+| | **BNA clásico** | **ResIN** |
+|---|---|---|
+| Nodos | Preguntas completas | Opciones de respuesta |
+| Enlaces | Correlación entre preguntas | Correlación entre respuestas de preguntas distintas (solo positivas) |
+| Dos preguntas de 5 opciones | 1 enlace | 25 enlaces posibles |
+| Patrones distintos con igual *r* | No se distinguen | Se distinguen |
+| Asimetrías entre grupos | No se ven | Se ven |
+| Relaciones no lineales (en U) | Pueden dar correlación ≈ 0 | Se recuperan |
+| Nivel de medición | Trata las respuestas como ordinales o de intervalo | No lo supone |
+| Posición en el mapa | Sin ubicación espacial con significado | Eje *x* ≈ posición en el rasgo latente |
 
-::: {.pasos4}
-::: {.paso}
-**1**<br>Cada persona tiene una opinión entre 0 y 1.
-:::
-::: {.paso}
-**2**<br>Dos personas se encuentran al azar.
-:::
-::: {.paso}
-**3**<br>Si sus opiniones están **cerca**, ambas se acercan.
-:::
-::: {.paso}
-**4**<br>Si están **lejos**, no se influyen.
-:::
-:::
-
-![Simulación con 80 personas; cada línea es una persona. Elaboración propia.](img/fig_deffuant.png){width="70%"}
-
-## El problema: medir la distancia con encuestas
-
-En la simulación, la **distancia** entre dos opiniones es fácil: un solo número. Pero en una encuesta real cada persona responde muchas preguntas.
-
-**¿Qué tan lejos están dos personas?** Un estudio previo lo resolvió así [@carpentras2019]:
-
-- 10 preguntas: "de acuerdo" = +1, "neutral" = 0, "en desacuerdo" = −1.
-- Se suman los puntos: de −10 (extrema izquierda) a +10 (extrema derecha).
-
-::: {.caja}
-**Dos problemas:** (1) si hay más preguntas sobre aborto que sobre pena de muerte, el aborto pesa más; (2) lo que es "de izquierda" cambia según el país: el rechazo a las vacunas se asocia a la izquierda en unos países y a la derecha en otros.
+::: {style="font-size:0.68em; margin-top:0.5em"}
+**Principales limitaciones del BNA.** Resume cada par de preguntas en una sola correlación lineal. Por eso no capta relaciones no monótonas: una curva en U puede dar *r* = 0 aunque la relación sea fuerte. Además, patrones muy distintos pueden producir la misma correlación, y la lectura habitual supone que los dos polos son simétricos, lo que oculta casos en que un grupo tiene una postura definida y el otro no [@carpentras2024]. Por último, el BNA no ubica los nodos en un espacio con significado, así que no representa ejes ideológicos como izquierda–derecha [@chen2025].
 :::
 
 ## La respuesta de ResIN
 
-- **Dejar que los datos definan el espacio**, sin asignar puntajes a mano.
+- Cada **opción de respuesta** es un nodo: "Aborto: a favor", "Aborto: neutral", "Aborto: en contra"...
 - Las respuestas que suele elegir la misma gente quedan **cerca**; las que casi nunca se eligen juntas, **lejos**.
-- La distancia entre dos personas es la distancia entre sus respuestas en ese mapa.
+- El resultado es un **mapa** donde la distancia tiene sentido, tanto entre respuestas como entre personas.
+- Como cada opción es una categoría, **no exige** que las respuestas sean ordinales ni de intervalo.
 
 ::: {.caja}
 **Por qué importa:** en el estudio sobre vacunas en 144 países, las personas neutrales quedaron **más cerca de las posturas antivacunas** que de las provacunas. Eso ayuda a explicar por qué los indecisos se dejan influir más por los escépticos [@carpentras2022].
@@ -66,6 +50,28 @@ En la simulación, la **distancia** entre dos opiniones es fácil: un solo núme
 
 ::: {.fuente}
 Los creadores del método coincidieron en el proyecto DAFINET (University of Limerick), financiado por el European Research Council y dirigido por Michael Quayle ([Research Ireland, 2018](https://www.research.ie/what-we-do/loveirishresearch/blog/dr-michael-quayle-receives-european-research-council-starting-grant/)).
+:::
+
+## Dos cosas que el BNA clásico no ve {.smaller}
+
+::: {.columns}
+::: {.column width="64%"}
+![](img/fig_bna_vs_resin.png)
+:::
+::: {.column width="36%"}
+**1. Asimetrías.** El BNA da un solo número (r = 0,81). ResIN muestra que el **neutral del aborto** se une al lado "en contra": los bandos no son espejo.
+:::
+:::
+
+::: {.columns}
+::: {.column width="64%"}
+![](img/fig_no_lineal.png)
+:::
+::: {.column width="36%"}
+**2. Relaciones no lineales.** La desconfianza es alta en **ambos extremos** y baja en el centro. El BNA da r ≈ 0; ResIN une "desconfianza alta" a izquierda **y** derecha.
+
+[Datos simulados; elaboración propia. Fundamento: @carpentras2024.]{.fuente}
+:::
 :::
 
 ## Trayectoria
@@ -92,52 +98,6 @@ Los creadores del método coincidieron en el proyecto DAFINET (University of Lim
 ::: {.hito}
 **2026** · Paquete de R [@warncke2026] y marco teórico [@carpentras_bnt].
 :::
-:::
-:::
-
-## La idea central: nodos = respuestas
-
-::: {.grande}
-- El **BNA clásico** (*Belief Network Analysis*) usa un nodo por **pregunta** y une las preguntas según su correlación [@boutyline2017].
-- **ResIN** usa un nodo por **opción de respuesta**: "Aborto: a favor", "Aborto: neutral", "Aborto: en contra"...
-- Así puede ver **cómo se relaciona cada postura**, no solo cada pregunta.
-- Como cada opción es una categoría, **no exige** que las respuestas sean ordinales ni de intervalo [@carpentras2024].
-:::
-
-## ResIN frente al BNA clásico
-
-| | **BNA clásico** | **ResIN** |
-|---|---|---|
-| Nodos | Preguntas completas | Opciones de respuesta |
-| Enlaces | Correlación entre preguntas | Correlación entre respuestas de preguntas distintas (solo positivas) |
-| Dos preguntas de 5 opciones | 1 enlace | 25 enlaces posibles |
-| Asimetrías entre grupos | No se ven | Se ven |
-| Relaciones no lineales (en U) | Pueden dar correlación ≈ 0 | Se recuperan |
-| Posición en el mapa | Sin significado latente | Eje *x* ≈ posición en el rasgo latente |
-
-::: {.fuente}
-Fuentes: @boutyline2017; @carpentras2024.
-:::
-
-## Dos cosas que el BNA clásico no ve {.smaller}
-
-::: {.columns}
-::: {.column width="64%"}
-![](img/fig_bna_vs_resin.png)
-:::
-::: {.column width="36%"}
-**1. Asimetrías.** El BNA da un solo número (r = 0,81). ResIN muestra que el **neutral del aborto** se une al lado "en contra": los bandos no son espejo.
-:::
-:::
-
-::: {.columns}
-::: {.column width="64%"}
-![](img/fig_no_lineal.png)
-:::
-::: {.column width="36%"}
-**2. Relaciones no lineales.** La desconfianza es alta en **ambos extremos** y baja en el centro. El BNA da r ≈ 0; ResIN une "desconfianza alta" a izquierda **y** derecha.
-
-[Datos simulados; elaboración propia. Fundamento: @carpentras2024.]{.fuente}
 :::
 :::
 

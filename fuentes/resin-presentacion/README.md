@@ -12,7 +12,7 @@ Navegación: flechas del teclado o barra espaciadora. Tecla `F` para pantalla co
 
 ## Contenido
 
-1. **Origen de la técnica**: el problema de la dinámica de opiniones, trayectoria 2019–2026 y comparación con el BNA clásico.
+1. **Origen de la técnica**: comparación con el BNA clásico y sus principales limitaciones, la respuesta de ResIN, dos ejemplos y trayectoria 2019–2026.
 2. **Principales autores**: Dino Carpentras, Adrian Lüders, Michael Quayle y Philip Warncke; disciplinas e instituciones.
 3. **Paquetes y funcionamiento**: paquete `ResIN` para R y pasos internos de `ResIN()`.
 4. **Estimación**: datos necesarios, fundamento, parámetros, indicadores y criterios de calidad.

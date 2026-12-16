@@ -1,5 +1,5 @@
 ---
-title: "ResIN explicado simple"
+title: "ResIN"
 author: "Nicolas Outerbridge"
 date: 2026-12-10
 lang: es

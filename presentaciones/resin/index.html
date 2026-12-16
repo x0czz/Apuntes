@@ -246,87 +246,6 @@ Nicolas Outerbridge
 <h1>Origen de la técnica</h1>
 
 </section>
-<section id="qué-es-la-dinámica-de-opiniones" class="slide level2">
-<h2>¿Qué es la dinámica de opiniones?</h2>
-<p>Modelos computacionales que <strong>simulan cómo cambian las opiniones</strong> cuando las personas conversan entre sí. Ejemplo: el <strong>modelo de Deffuant</strong>.</p>
-<div class="pasos4">
-<div class="paso">
-<p><strong>1</strong><br>Cada persona tiene una opinión entre 0 y 1.</p>
-</div>
-<div class="paso">
-<p><strong>2</strong><br>Dos personas se encuentran al azar.</p>
-</div>
-<div class="paso">
-<p><strong>3</strong><br>Si sus opiniones están <strong>cerca</strong>, ambas se acercan.</p>
-</div>
-<div class="paso">
-<p><strong>4</strong><br>Si están <strong>lejos</strong>, no se influyen.</p>
-</div>
-</div>
-
-<img data-src="img/fig_deffuant.png" style="width:70.0%" class="r-stretch quarto-figure-center"><p class="caption">Simulación con 80 personas; cada línea es una persona. Elaboración propia.</p></section>
-<section id="el-problema-medir-la-distancia-con-encuestas" class="slide level2">
-<h2>El problema: medir la distancia con encuestas</h2>
-<p>En la simulación, la <strong>distancia</strong> entre dos opiniones es fácil: un solo número. Pero en una encuesta real cada persona responde muchas preguntas.</p>
-<p><strong>¿Qué tan lejos están dos personas?</strong> Un estudio previo lo resolvió así <span class="citation" data-cites="carpentras2019">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras 2019</a>)</span>:</p>
-<ul>
-<li>10 preguntas: “de acuerdo” = +1, “neutral” = 0, “en desacuerdo” = −1.</li>
-<li>Se suman los puntos: de −10 (extrema izquierda) a +10 (extrema derecha).</li>
-</ul>
-<div class="caja">
-<p><strong>Dos problemas:</strong> (1) si hay más preguntas sobre aborto que sobre pena de muerte, el aborto pesa más; (2) lo que es “de izquierda” cambia según el país: el rechazo a las vacunas se asocia a la izquierda en unos países y a la derecha en otros.</p>
-</div>
-</section>
-<section id="la-respuesta-de-resin" class="slide level2">
-<h2>La respuesta de ResIN</h2>
-<ul>
-<li><strong>Dejar que los datos definan el espacio</strong>, sin asignar puntajes a mano.</li>
-<li>Las respuestas que suele elegir la misma gente quedan <strong>cerca</strong>; las que casi nunca se eligen juntas, <strong>lejos</strong>.</li>
-<li>La distancia entre dos personas es la distancia entre sus respuestas en ese mapa.</li>
-</ul>
-<div class="caja">
-<p><strong>Por qué importa:</strong> en el estudio sobre vacunas en 144 países, las personas neutrales quedaron <strong>más cerca de las posturas antivacunas</strong> que de las provacunas. Eso ayuda a explicar por qué los indecisos se dejan influir más por los escépticos <span class="citation" data-cites="carpentras2022">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras, Lüders, y Quayle 2022</a>)</span>.</p>
-</div>
-<div class="fuente">
-<p>Los creadores del método coincidieron en el proyecto DAFINET (University of Limerick), financiado por el European Research Council y dirigido por Michael Quayle (<a href="https://www.research.ie/what-we-do/loveirishresearch/blog/dr-michael-quayle-receives-european-research-council-starting-grant/">Research Ireland, 2018</a>).</p>
-</div>
-</section>
-<section id="trayectoria" class="slide level2">
-<h2>Trayectoria</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<div class="hito">
-<p><strong>2019</strong> · Documento de trabajo: primera versión del método <span class="citation" data-cites="carpentras2019">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras 2019</a>)</span>.</p>
-</div>
-<div class="hito">
-<p><strong>2022</strong> · Aplicación a vacunas en 144 países <span class="citation" data-cites="carpentras2022">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras, Lüders, y Quayle 2022</a>)</span>.</p>
-</div>
-<div class="hito">
-<p><strong>2024</strong> · Actitudes e identidad partidaria en EE. UU. <span class="citation" data-cites="luders2024">(<a href="#/referencias" role="doc-biblioref" onclick="">Lüders, Carpentras, y Quayle 2024</a>)</span>.</p>
-</div>
-</div><div class="column" style="width:50%;">
-<div class="hito">
-<p><strong>2024</strong> · Especificación formal del método <span class="citation" data-cites="carpentras2024">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras, Lueders, y Quayle 2024</a>)</span>.</p>
-</div>
-<div class="hito">
-<p><strong>2025</strong> · Medidas de polarización: el “huevo roto” <span class="citation" data-cites="chen2025">(<a href="#/referencias" role="doc-biblioref" onclick="">Chen et&nbsp;al. 2025</a>)</span>.</p>
-</div>
-<div class="hito">
-<p><strong>2026</strong> · Paquete de R <span class="citation" data-cites="warncke2026">(<a href="#/referencias" role="doc-biblioref" onclick="">Warncke et&nbsp;al. 2026</a>)</span> y marco teórico <span class="citation" data-cites="carpentras_bnt">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras et&nbsp;al., s.&nbsp;f.</a>)</span>.</p>
-</div>
-</div></div>
-</section>
-<section id="la-idea-central-nodos-respuestas" class="slide level2">
-<h2>La idea central: nodos = respuestas</h2>
-<div class="grande">
-<ul>
-<li>El <strong>BNA clásico</strong> (<em>Belief Network Analysis</em>) usa un nodo por <strong>pregunta</strong> y une las preguntas según su correlación <span class="citation" data-cites="boutyline2017">(<a href="#/referencias" role="doc-biblioref" onclick="">Boutyline y Vaisey 2017</a>)</span>.</li>
-<li><strong>ResIN</strong> usa un nodo por <strong>opción de respuesta</strong>: “Aborto: a favor”, “Aborto: neutral”, “Aborto: en contra”…</li>
-<li>Así puede ver <strong>cómo se relaciona cada postura</strong>, no solo cada pregunta.</li>
-<li>Como cada opción es una categoría, <strong>no exige</strong> que las respuestas sean ordinales ni de intervalo <span class="citation" data-cites="carpentras2024">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras, Lueders, y Quayle 2024</a>)</span>.</li>
-</ul>
-</div>
-</section>
 <section id="resin-frente-al-bna-clásico" class="slide level2">
 <h2>ResIN frente al BNA clásico</h2>
 <table class="caption-top">
@@ -359,24 +278,49 @@ Nicolas Outerbridge
 <td>25 enlaces posibles</td>
 </tr>
 <tr class="even">
+<td>Patrones distintos con igual <em>r</em></td>
+<td>No se distinguen</td>
+<td>Se distinguen</td>
+</tr>
+<tr class="odd">
 <td>Asimetrías entre grupos</td>
 <td>No se ven</td>
 <td>Se ven</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Relaciones no lineales (en U)</td>
 <td>Pueden dar correlación ≈ 0</td>
 <td>Se recuperan</td>
 </tr>
+<tr class="odd">
+<td>Nivel de medición</td>
+<td>Trata las respuestas como ordinales o de intervalo</td>
+<td>No lo supone</td>
+</tr>
 <tr class="even">
 <td>Posición en el mapa</td>
-<td>Sin significado latente</td>
+<td>Sin ubicación espacial con significado</td>
 <td>Eje <em>x</em> ≈ posición en el rasgo latente</td>
 </tr>
 </tbody>
 </table>
+<div style="font-size:0.68em; margin-top:0.5em">
+<p><strong>Principales limitaciones del BNA.</strong> Resume cada par de preguntas en una sola correlación lineal. Por eso no capta relaciones no monótonas: una curva en U puede dar <em>r</em> = 0 aunque la relación sea fuerte. Además, patrones muy distintos pueden producir la misma correlación, y la lectura habitual supone que los dos polos son simétricos, lo que oculta casos en que un grupo tiene una postura definida y el otro no <span class="citation" data-cites="carpentras2024">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras, Lueders, y Quayle 2024</a>)</span>. Por último, el BNA no ubica los nodos en un espacio con significado, así que no representa ejes ideológicos como izquierda–derecha <span class="citation" data-cites="chen2025">(<a href="#/referencias" role="doc-biblioref" onclick="">Chen et&nbsp;al. 2025</a>)</span>.</p>
+</div>
+</section>
+<section id="la-respuesta-de-resin" class="slide level2">
+<h2>La respuesta de ResIN</h2>
+<ul>
+<li>Cada <strong>opción de respuesta</strong> es un nodo: “Aborto: a favor”, “Aborto: neutral”, “Aborto: en contra”…</li>
+<li>Las respuestas que suele elegir la misma gente quedan <strong>cerca</strong>; las que casi nunca se eligen juntas, <strong>lejos</strong>.</li>
+<li>El resultado es un <strong>mapa</strong> donde la distancia tiene sentido, tanto entre respuestas como entre personas.</li>
+<li>Como cada opción es una categoría, <strong>no exige</strong> que las respuestas sean ordinales ni de intervalo.</li>
+</ul>
+<div class="caja">
+<p><strong>Por qué importa:</strong> en el estudio sobre vacunas en 144 países, las personas neutrales quedaron <strong>más cerca de las posturas antivacunas</strong> que de las provacunas. Eso ayuda a explicar por qué los indecisos se dejan influir más por los escépticos <span class="citation" data-cites="carpentras2022">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras, Lüders, y Quayle 2022</a>)</span>.</p>
+</div>
 <div class="fuente">
-<p>Fuentes: <span class="citation" data-cites="boutyline2017">Boutyline y Vaisey (<a href="#/referencias" role="doc-biblioref" onclick="">2017</a>)</span>; <span class="citation" data-cites="carpentras2024">Carpentras, Lueders, y Quayle (<a href="#/referencias" role="doc-biblioref" onclick="">2024</a>)</span>.</p>
+<p>Los creadores del método coincidieron en el proyecto DAFINET (University of Limerick), financiado por el European Research Council y dirigido por Michael Quayle (<a href="https://www.research.ie/what-we-do/loveirishresearch/blog/dr-michael-quayle-receives-european-research-council-starting-grant/">Research Ireland, 2018</a>).</p>
 </div>
 </section>
 <section id="dos-cosas-que-el-bna-clásico-no-ve" class="slide level2 smaller">
@@ -393,6 +337,31 @@ Nicolas Outerbridge
 </div><div class="column" style="width:36%;">
 <p><strong>2. Relaciones no lineales.</strong> La desconfianza es alta en <strong>ambos extremos</strong> y baja en el centro. El BNA da r ≈ 0; ResIN une “desconfianza alta” a izquierda <strong>y</strong> derecha.</p>
 <p><span class="fuente">Datos simulados; elaboración propia. Fundamento: <span class="citation" data-cites="carpentras2024">Carpentras, Lueders, y Quayle (<a href="#/referencias" role="doc-biblioref" onclick="">2024</a>)</span>.</span></p>
+</div></div>
+</section>
+<section id="trayectoria" class="slide level2">
+<h2>Trayectoria</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="hito">
+<p><strong>2019</strong> · Documento de trabajo: primera versión del método <span class="citation" data-cites="carpentras2019">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras 2019</a>)</span>.</p>
+</div>
+<div class="hito">
+<p><strong>2022</strong> · Aplicación a vacunas en 144 países <span class="citation" data-cites="carpentras2022">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras, Lüders, y Quayle 2022</a>)</span>.</p>
+</div>
+<div class="hito">
+<p><strong>2024</strong> · Actitudes e identidad partidaria en EE. UU. <span class="citation" data-cites="luders2024">(<a href="#/referencias" role="doc-biblioref" onclick="">Lüders, Carpentras, y Quayle 2024</a>)</span>.</p>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="hito">
+<p><strong>2024</strong> · Especificación formal del método <span class="citation" data-cites="carpentras2024">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras, Lueders, y Quayle 2024</a>)</span>.</p>
+</div>
+<div class="hito">
+<p><strong>2025</strong> · Medidas de polarización: el “huevo roto” <span class="citation" data-cites="chen2025">(<a href="#/referencias" role="doc-biblioref" onclick="">Chen et&nbsp;al. 2025</a>)</span>.</p>
+</div>
+<div class="hito">
+<p><strong>2026</strong> · Paquete de R <span class="citation" data-cites="warncke2026">(<a href="#/referencias" role="doc-biblioref" onclick="">Warncke et&nbsp;al. 2026</a>)</span> y marco teórico <span class="citation" data-cites="carpentras_bnt">(<a href="#/referencias" role="doc-biblioref" onclick="">Carpentras et&nbsp;al., s.&nbsp;f.</a>)</span>.</p>
+</div>
 </div></div>
 </section></section>
 <section>
@@ -631,9 +600,6 @@ Nicolas Outerbridge
 <section id="referencias" class="slide level2 smaller scrollable">
 <h2>Referencias</h2>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
-<div id="ref-boutyline2017" class="csl-entry" role="listitem">
-Boutyline, Andrei, y Stephen Vaisey. 2017. <span>«Belief network analysis: A relational approach to understanding the structure of attitudes»</span>. <em>American Journal of Sociology</em> 122 (5): 1371-1447.
-</div>
 <div id="ref-carpentras2019" class="csl-entry" role="listitem">
 Carpentras, Dino. 2019. <span>«A method for estimating distance in opinion dynamics models using surveys data»</span>. <a href="https://doi.org/10.13140/RG.2.2.29644.77449">https://doi.org/10.13140/RG.2.2.29644.77449</a>.
 </div>
