@@ -1,0 +1,32 @@
+project:
+  type: default
+  output-dir: ../../presentaciones/resin
+  render:
+    - index.qmd
+
+lang: es
+bibliography: references.bib
+link-citations: true
+
+format:
+  revealjs:
+    theme: [default, styles.scss]
+    slide-number: c/t
+    progress: true
+    hash: true
+    transition: none
+    center: false
+    width: 1280
+    height: 760
+    margin: 0.06
+    footer: "ResIN · Documento de trabajo · Diciembre 2026"
+    toc: false
+    preview-links: auto
+    html-math-method: mathjax
+    fig-align: center
+    code-overflow: wrap
+    incremental: false
+
+execute:
+  eval: false
+  echo: true

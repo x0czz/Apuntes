@@ -1,0 +1,71 @@
+/*-- scss:defaults --*/
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+$rojo: #8f1d21;
+$rojo-claro: #d4666b;
+$rojo-suave: #f6e9ea;
+$gris-oscuro: #2b2b2b;
+$gris: #6b6b6b;
+$gris-claro: #d9d9d9;
+$gris-fondo: #f4f4f4;
+
+$body-bg: #ffffff;
+$body-color: $gris-oscuro;
+$link-color: $rojo;
+$presentation-heading-color: $gris-oscuro;
+$presentation-heading-font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+$font-family-sans-serif: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "IBM Plex Mono", Consolas, monospace;
+$presentation-font-size-root: 30px;
+$presentation-h2-font-size: 1.4em;
+$presentation-heading-font-weight: 600;
+$code-block-font-size: 0.6em;
+$code-color: $rojo;
+
+/*-- scss:rules --*/
+.reveal h2 { border-bottom: 3px solid $rojo; padding-bottom: 0.15em; margin-bottom: 0.6em; letter-spacing: -0.01em; }
+.reveal strong { color: $gris-oscuro; font-weight: 600; }
+.reveal .slide-number, .reveal .footer { color: $gris; font-size: 0.45em; }
+.reveal .progress { color: $rojo; }
+
+/* Portadas de sección */
+.reveal section.seccion h1 { color: #ffffff; font-size: 2.2em; }
+
+/* Portada */
+.reveal section.title-slide h1.title { color: $gris-oscuro; font-size: 2.1em; }
+.reveal section.title-slide .subtitle { color: $rojo; }
+.reveal section.title-slide { border-left: 14px solid $rojo; padding-left: 0.8em; }
+
+/* Tablas */
+.reveal table { font-size: 0.68em; border-collapse: collapse; }
+.reveal table { width: 100%; }
+.reveal table th { background: $gris-oscuro; color: #ffffff; font-weight: 500; }
+.reveal table th strong { color: #ffffff; }
+.reveal table td, .reveal table th { padding: 0.4em 0.6em; vertical-align: top; border-bottom: 1px solid $gris-claro; }
+.reveal table tr:nth-child(even) td { background: $gris-fondo; }
+
+/* Cajas */
+.reveal .caja { background: $gris-fondo; border-left: 5px solid $rojo; padding: 0.5em 0.8em; font-size: 0.8em; margin-top: 0.5em; }
+.reveal .fuente { font-size: 0.5em; color: $gris; margin-top: 0.5em; }
+.reveal .grande { font-size: 1.15em; }
+
+/* Línea de tiempo */
+.reveal .hito { border-left: 4px solid $rojo; padding-left: 0.6em; margin-bottom: 0.55em; font-size: 0.82em; }
+.reveal .hito strong { color: $rojo; }
+
+/* Tarjetas de autores */
+.reveal .autores { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6em; }
+.reveal .autor { background: $gris-fondo; border-top: 5px solid $rojo; padding: 0.5em 0.7em; font-size: 0.66em; line-height: 1.4; }
+.reveal .autor .nombre { font-size: 1.45em; font-weight: 600; color: $gris-oscuro; display: block; }
+.reveal .autor .disc { color: $rojo; font-weight: 500; display: block; margin-bottom: 0.3em; }
+
+/* Pasos */
+.reveal .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55em; margin-top: 0.3em; }
+.reveal .paso { background: $gris-fondo; border-top: 5px solid $rojo; padding: 0.6em 0.7em; font-size: 0.74em; line-height: 1.4; }
+.reveal .paso strong { color: $rojo; font-size: 1.15em; }
+
+#refs { font-size: 0.5em; }
+
+.reveal .pasos4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5em; margin: 0.3em 0 0.2em; }
+.reveal .pasos4 .paso { font-size: 0.62em; padding: 0.4em 0.6em; }
+.reveal .smaller .columns { font-size: 0.95em; }

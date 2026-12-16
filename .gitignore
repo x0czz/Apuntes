@@ -10,3 +10,6 @@
 *.blg
 *_files/
 .quarto/
+
+# La presentación necesita su carpeta de librerías
+!presentaciones/*/index_files/

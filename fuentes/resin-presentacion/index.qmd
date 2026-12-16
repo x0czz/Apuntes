@@ -1,0 +1,344 @@
+---
+title: "ResIN: Response Item Networks"
+subtitle: "Documento de trabajo"
+author: "Nicolas Outerbridge"
+date: 2026-12-09
+---
+
+## Contenido
+
+::: {.grande}
+1. Origen de la técnica
+2. Principales autores
+3. Paquetes y funcionamiento
+4. Estimación
+:::
+
+::: {.caja}
+**ResIN en una frase:** un método de redes para encuestas en que cada **opción de respuesta** es un nodo y los enlaces indican qué tan seguido la misma gente elige dos respuestas [@carpentras2024].
+:::
+
+# Origen de la técnica {.seccion background-color="#8f1d21"}
+
+## ¿Qué es la dinámica de opiniones?
+
+Modelos computacionales que **simulan cómo cambian las opiniones** cuando las personas conversan entre sí. Ejemplo: el **modelo de Deffuant**.
+
+::: {.pasos4}
+::: {.paso}
+**1**<br>Cada persona tiene una opinión entre 0 y 1.
+:::
+::: {.paso}
+**2**<br>Dos personas se encuentran al azar.
+:::
+::: {.paso}
+**3**<br>Si sus opiniones están **cerca**, ambas se acercan.
+:::
+::: {.paso}
+**4**<br>Si están **lejos**, no se influyen.
+:::
+:::
+
+![Simulación con 80 personas; cada línea es una persona. Elaboración propia.](img/fig_deffuant.png){width="70%"}
+
+## El problema: medir la distancia con encuestas
+
+En la simulación, la **distancia** entre dos opiniones es fácil: un solo número. Pero en una encuesta real cada persona responde muchas preguntas.
+
+**¿Qué tan lejos están dos personas?** Un estudio previo lo resolvió así [@carpentras2019]:
+
+- 10 preguntas: "de acuerdo" = +1, "neutral" = 0, "en desacuerdo" = −1.
+- Se suman los puntos: de −10 (extrema izquierda) a +10 (extrema derecha).
+
+::: {.caja}
+**Dos problemas:** (1) si hay más preguntas sobre aborto que sobre pena de muerte, el aborto pesa más; (2) lo que es "de izquierda" cambia según el país: el rechazo a las vacunas se asocia a la izquierda en unos países y a la derecha en otros.
+:::
+
+## La respuesta de ResIN
+
+- **Dejar que los datos definan el espacio**, sin asignar puntajes a mano.
+- Las respuestas que suele elegir la misma gente quedan **cerca**; las que casi nunca se eligen juntas, **lejos**.
+- La distancia entre dos personas es la distancia entre sus respuestas en ese mapa.
+
+::: {.caja}
+**Por qué importa:** en el estudio sobre vacunas en 144 países, las personas neutrales quedaron **más cerca de las posturas antivacunas** que de las provacunas. Eso ayuda a explicar por qué los indecisos se dejan influir más por los escépticos [@carpentras2022].
+:::
+
+::: {.fuente}
+Los creadores del método coincidieron en el proyecto DAFINET (University of Limerick), financiado por el European Research Council y dirigido por Michael Quayle ([Research Ireland, 2018](https://www.research.ie/what-we-do/loveirishresearch/blog/dr-michael-quayle-receives-european-research-council-starting-grant/)).
+:::
+
+## Trayectoria
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.hito}
+**2019** · Documento de trabajo: primera versión del método [@carpentras2019].
+:::
+::: {.hito}
+**2022** · Aplicación a vacunas en 144 países [@carpentras2022].
+:::
+::: {.hito}
+**2024** · Actitudes e identidad partidaria en EE. UU. [@luders2024].
+:::
+:::
+::: {.column width="50%"}
+::: {.hito}
+**2024** · Especificación formal del método [@carpentras2024].
+:::
+::: {.hito}
+**2025** · Medidas de polarización: el "huevo roto" [@chen2025].
+:::
+::: {.hito}
+**2026** · Paquete de R [@warncke2026] y marco teórico [@carpentras_bnt].
+:::
+:::
+:::
+
+## La idea central: nodos = respuestas
+
+::: {.grande}
+- El **BNA clásico** (*Belief Network Analysis*) usa un nodo por **pregunta** y une las preguntas según su correlación [@boutyline2017].
+- **ResIN** usa un nodo por **opción de respuesta**: "Aborto: a favor", "Aborto: neutral", "Aborto: en contra"...
+- Así puede ver **cómo se relaciona cada postura**, no solo cada pregunta.
+- Como cada opción es una categoría, **no exige** que las respuestas sean ordinales ni de intervalo [@carpentras2024].
+:::
+
+## ResIN frente al BNA clásico
+
+| | **BNA clásico** | **ResIN** |
+|---|---|---|
+| Nodos | Preguntas completas | Opciones de respuesta |
+| Enlaces | Correlación entre preguntas | Correlación entre respuestas de preguntas distintas (solo positivas) |
+| Dos preguntas de 5 opciones | 1 enlace | 25 enlaces posibles |
+| Asimetrías entre grupos | No se ven | Se ven |
+| Relaciones no lineales (en U) | Pueden dar correlación ≈ 0 | Se recuperan |
+| Posición en el mapa | Sin significado latente | Eje *x* ≈ posición en el rasgo latente |
+
+::: {.fuente}
+Fuentes: @boutyline2017; @carpentras2024.
+:::
+
+## Dos cosas que el BNA clásico no ve {.smaller}
+
+::: {.columns}
+::: {.column width="64%"}
+![](img/fig_bna_vs_resin.png)
+:::
+::: {.column width="36%"}
+**1. Asimetrías.** El BNA da un solo número (r = 0,81). ResIN muestra que el **neutral del aborto** se une al lado "en contra": los bandos no son espejo.
+:::
+:::
+
+::: {.columns}
+::: {.column width="64%"}
+![](img/fig_no_lineal.png)
+:::
+::: {.column width="36%"}
+**2. Relaciones no lineales.** La desconfianza es alta en **ambos extremos** y baja en el centro. El BNA da r ≈ 0; ResIN une "desconfianza alta" a izquierda **y** derecha.
+
+[Datos simulados; elaboración propia. Fundamento: @carpentras2024.]{.fuente}
+:::
+:::
+
+# Principales autores {.seccion background-color="#8f1d21"}
+
+## Equipo fundador
+
+::: {.autores}
+::: {.autor}
+[Dino Carpentras]{.nombre}
+[Fotónica · ciencias sociales computacionales]{.disc}
+Doctorado en fotónica y posdoctorado en EPFL (Lausana). Becario Marie Curie en la University of Limerick, modelando la difusión de la reticencia a vacunas. Luego, grupo de Computational Social Science de ETH Zürich.
+**En ResIN:** formulación matemática y validación.
+:::
+::: {.autor}
+[Adrian Lüders]{.nombre}
+[Psicología social · comunicación]{.disc}
+Posdoctorado en DAFINET (University of Limerick). Desde 2023 dirige el grupo "Transformación digital y cambio social" del Departamento de Ciencias de la Comunicación, Universität Hohenheim.
+**En ResIN:** aplicación a actitudes e identidad.
+:::
+::: {.autor}
+[Michael Quayle]{.nombre}
+[Psicología social]{.disc}
+Profesor del Departamento de Psicología, University of Limerick; académico honorario en University of KwaZulu-Natal (Sudáfrica). Dos becas ERC: DAFINET (2018) e ID-COMPRESSION (2023), sobre identidad y polarización.
+**En ResIN:** co-creador y director del proyecto.
+:::
+::: {.autor}
+[Philip Warncke]{.nombre}
+[Ciencia política]{.disc}
+Doctorado en ciencia política (UNC Chapel Hill, 2024); máster en política comparada (LSE). Investigador en University of Limerick y Freie Universität Berlin (SCRIPTS).
+**En ResIN:** autor principal del paquete de R.
+:::
+:::
+
+::: {.fuente}
+Fuentes: [UL DAFINET](https://ul.ie/dafinet/dino-carpentras); [Data Skeptic](https://dataskeptic.com/blog/episodes/2023/opinion-dynamics-models); [Univ. Hohenheim](https://nwgwandel.uni-hohenheim.de/en/adrianlders); [UL Research](https://ul.ie/research/prof-michael-quayle); [UL News 2023](https://www.ul.ie/news/ul-researcher-receives-prestigious-erc-consolidator-grant-to-investigate-social-polarisation); [UL Pure](https://pure.ul.ie/en/persons/philip-warncke/); [SCRIPTS](https://scripts-berlin.eu/people/Warncke/index.html).
+:::
+
+# Paquetes y funcionamiento {.seccion background-color="#8f1d21"}
+
+## Software disponible
+
+::: {.columns}
+::: {.column width="50%"}
+**R: paquete `ResIN`**
+
+- Disponible en CRAN y GitHub.
+- Función principal: `ResIN()`.
+- Incluye gráficos, bootstrap y exportación a otros programas.
+- Admite **datos faltantes** y **ponderadores** muestrales.
+:::
+::: {.column width="50%"}
+**Python**
+
+- El método se programó primero en Python (`networkx`).
+- No existe un paquete equivalente al de R.
+:::
+:::
+
+::: {.fuente}
+Fuentes: @warncke2026; @resin_cran; @carpentras2024.
+:::
+
+## Cómo funciona `ResIN()`
+
+::: {.pasos}
+::: {.paso}
+**1 · Dummies**<br>Cada opción de respuesta se convierte en una columna 0/1.
+:::
+::: {.paso}
+**2 · Correlaciones**<br>Entre las columnas 0/1 de preguntas distintas.
+:::
+::: {.paso}
+**3 · Depuración**<br>Se eliminan las correlaciones negativas y, opcionalmente, las no significativas.
+:::
+::: {.paso}
+**4 · Ubicación**<br>Un algoritmo de fuerzas (Fruchterman-Reingold) dibuja la red.
+:::
+::: {.paso}
+**5 · Rotación**<br>Se gira el mapa para que la dimensión principal quede horizontal.
+:::
+::: {.paso}
+**6 · Salidas**<br>Gráfico, métricas de la red y puntajes para cada persona.
+:::
+:::
+
+::: {.fuente}
+Fuente: @warncke2026.
+:::
+
+## Uso básico en R
+
+```r
+install.packages("ResIN")
+library(ResIN)
+
+res <- ResIN(items,                       # base con una columna por pregunta
+             left_anchor = "legal_abort_++",   # fija la orientación del eje x
+             seed = 22)                        # resultado reproducible
+
+plot(res)                                 # gráfico de la red
+as.data.frame(res)                        # tabla de nodos con coordenadas
+```
+
+**Datos que necesita:** preguntas cerradas con opciones que se excluyen entre sí (por ejemplo, escalas Likert) y varias preguntas sobre un mismo tema.
+
+::: {.fuente}
+Adaptado del tutorial del paquete [@warncke2026]. Requisitos de datos según @carpentras2024.
+:::
+
+# Estimación {.seccion background-color="#8f1d21"}
+
+## Por qué funciona
+
+::: {.columns}
+::: {.column width="58%"}
+![Curvas de un ítem de cinco opciones y su posición media. Elaboración propia.](img/fig_grm.png)
+:::
+::: {.column width="42%"}
+- Cada respuesta tiene una curva: quién la elige según su posición en el rasgo latente.
+- La coordenada *x* de ResIN coincide con la **posición media** de esa curva.
+- Con datos reales: **r = 0,97** con la Teoría de Respuesta al Ítem [@carpentras2024].
+:::
+:::
+
+## Por qué se descartan las correlaciones negativas
+
+![Elaboración propia.](img/fig_solapamiento.png)
+
+- Respuestas cercanas comparten personas y su correlación es positiva.
+- Cuando ya no se solapan, alejarlas más casi no cambia la correlación: lo negativo informa poco sobre la distancia [@carpentras2024].
+
+## Principales parámetros
+
+| Decisión | Argumento | Por defecto |
+|---|---|---|
+| Tipo de correlación | `cor_method` | Pearson |
+| Eliminar enlaces no significativos | `remove_nonsignificant` | No |
+| Umbral de significación | `sign_threshold` | 0,05 |
+| Detectar comunidades | `detect_clusters` | No |
+| Orientación del eje | `left_anchor` | — |
+| Reproducibilidad | `seed` | — |
+
+::: {.fuente}
+Fuente: @warncke2026.
+:::
+
+## Principales indicadores
+
+::: {.columns}
+::: {.column width="50%"}
+**De la red completa**
+
+- **Densidad de enlaces:** qué tan conectadas están las posturas (restricción).
+- **Linearización:** qué tan alargada es la red (polarización).
+
+**De cada respuesta**
+
+- **Fuerza:** anclas de un grupo.
+- **Intermediación:** puentes entre grupos.
+:::
+::: {.column width="50%"}
+**De cada persona**
+
+- Posición en el eje *x* según las respuestas que eligió.
+:::
+:::
+
+::: {.fuente}
+Fuentes: @chen2025; @warncke2026.
+:::
+
+## Cómo leer el resultado
+
+::: {.columns}
+::: {.column width="60%"}
+![Red ResIN con datos simulados. Elaboración propia.](img/fig_resin_simulada.png)
+:::
+::: {.column width="40%"}
+1. **Eje *x*:** dimensión principal.
+2. **Grupos:** posturas que van juntas.
+3. **Neutrales:** ¿al centro o junto a un bloque?
+4. **Forma:** alargada indica polarización.
+:::
+:::
+
+## Criterios de calidad
+
+- **Estabilidad:** estimar la incertidumbre con bootstrap [@warncke2026].
+- **Validez del eje *x*:** compararlo con variables externas, como la identificación partidaria.
+- **Poda moderada:** eliminar demasiados enlaces puede fragmentar la red.
+- **Reproducibilidad:** fijar siempre `seed` y `left_anchor`.
+
+## Síntesis
+
+- ResIN nace para **medir distancias de opinión** con encuestas.
+- Extiende el BNA clásico: **nodos = respuestas**.
+- Su eje principal equivale a la posición en un **rasgo latente**.
+- Se aplica con el paquete **`ResIN` para R**.
+
+## Referencias
+
+::: {#refs}
+:::
