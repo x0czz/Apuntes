@@ -24,6 +24,16 @@ format:
       text: |
         \usepackage{float}
         \setlength{\emergencystretch}{3em}
+  html:
+    toc: true
+    toc-depth: 1
+    toc-title: "Contenido"
+    toc-location: left
+    number-sections: true
+    embed-resources: true
+    html-math-method: mathml
+    theme: cosmo
+    format-links: false
 execute:
   eval: false
 ---

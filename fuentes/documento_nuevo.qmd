@@ -1083,51 +1083,6 @@ Ideas para Chile: ¿las opiniones sobre meritocracia, desigualdad y redistribuci
 
 **Ubicación (b).** En IRT, el valor de $\theta$ donde la probabilidad de responder "de acuerdo" llega a 50%; en pruebas de habilidad se llama dificultad.
 
-# Preguntas de autoevaluación {.unnumbered}
-
-Intenta responder antes de leer las respuestas, que están al final de esta sección.
-
-1. ¿Cuál es la diferencia fundamental entre un nodo del BNA clásico y un nodo de ResIN?
-2. Con dos ítems de cuatro niveles cada uno, ¿cuántos enlaces posibles entre respuestas genera ResIN? ¿Y el BNA?
-3. ¿Por qué no se calculan correlaciones entre respuestas del mismo ítem?
-4. ¿Por qué da lo mismo usar Pearson, Spearman o $\phi$ en ResIN?
-5. Explica con tus palabras por qué descartar las correlaciones negativas casi no afecta la ubicación de los nodos.
-6. ¿Qué representa la coordenada *x* de un nodo según @carpentras2024? ¿Qué evidencia la respalda?
-7. ¿Por qué se rota la red con PCA? ¿Para qué sirve el nodo ancla?
-8. Da un ejemplo de asimetría que el BNA clásico esconde y explica cómo se vería en ResIN.
-9. ¿Qué miden la densidad de enlaces y la linearización? ¿Qué pasó con ambas en EE. UU. entre 2000 y 2020?
-10. ¿Qué distingue a un "ancla" de un "puente" en @chen2025?
-11. ¿Qué es el aislamiento actitudinal y por qué ayuda a explicar la atracción de los antivacunas?
-12. En la BNT, ¿qué diferencia hay entre la red latente y la red de expresión? ¿Para qué sirve compararlas?
-13. ¿Qué riesgo tiene podar la red con un umbral de significación muy exigente?
-
-14. ¿Entre qué variables se calculan las correlaciones de ResIN: entre los ítems originales o entre otra cosa?
-15. ¿Por qué la prueba de significación de un enlace usa una distribución $t$ de Student? ¿Qué cambia al usar FDR?
-16. ¿Qué diferencia hay entre la ubicación $b$ y la discriminación $a$ de una curva característica?
-17. ¿Qué es la media $\mu$ de una curva y por qué es difícil de definir para las opciones extremas?
-18. ¿Por qué la correlación entre dos respuestas se puede leer como un solapamiento de curvas?
-
-## Respuestas
-
-1. En el BNA un nodo es un **ítem** completo; en ResIN es una **opción de respuesta** de un ítem.
-2. ResIN: 4 $\times$ 4 = 16 enlaces posibles; el BNA: 1.
-3. Porque las respuestas de un mismo ítem son mutuamente excluyentes: su correlación negativa es un artefacto del formato y no informa sobre el sistema.
-4. Porque todas las variables son binarias (0/1), y en ese caso los tres coeficientes coinciden exactamente.
-5. Cuando la correlación es negativa, cambia muy poco aunque la distancia latente cambie mucho (la curva se aplana): una correlación de $-$0,35 puede corresponder a distancias de 5 o de 7. Contiene poca información sobre la posición. Las positivas, en cambio, varían casi linealmente con la distancia.
-6. La media de la curva característica de esa respuesta en IRT. La respaldan la derivación matemática ($\phi$ depende linealmente del solapamiento entre curvas), el modelo simplificado (r = 0,994), las simulaciones con el modelo graduado (r $\approx$ 0,95–0,96) y los datos reales (r = 0,97).
-7. El algoritmo de fuerzas entrega una orientación arbitraria; el PCA alinea la dirección de mayor varianza con el eje *x* sin alterar distancias. El ancla evita que el mapa salga en espejo entre corridas.
-8. Por ejemplo, la música country: la derecha tiene una preferencia clara y la izquierda no. En ResIN, la respuesta de gusto fuerte quedaría en el clúster de derecha, mientras que las demás respuestas quedarían dispersas y sin orden fuera de él. El BNA solo mostraría una correlación positiva.
-9. La densidad mide restricción (cuán entrelazadas están las posiciones); la linearización mide polarización (cuánto se aplasta el sistema sobre un eje). Ambas subieron entre 2000 y 2020, con el mayor salto entre 2016 y 2020; la densidad pasó de 0,032 a 0,049 (+51,1%).
-10. Un ancla tiene alta centralidad de fuerza dentro de su propia comunidad; un puente tiene alta intermediación y cercanía y conecta comunidades distintas.
-11. Es la separación de las actitudes fuertemente provacunas respecto del resto del sistema. Como los neutrales quedan más cerca de las posturas escépticas, están más expuestos a su influencia.
-12. La latente refleja creencias sostenidas; la de expresión, creencias expresadas públicamente. Compararlas revela brechas entre lo que se piensa y lo que se dice, y permite justificar el uso de datos de expresión como aproximación a la red latente.
-13. Puede fragmentar la red en partes desconectadas cuya ubicación ya no refleja la dimensión latente, lo que dificulta la interpretación espacial y el análisis de puentes.
-14. Entre las columnas 0/1 que resultan de dummificar cada opción de respuesta, y solo entre opciones de ítems distintos.
-15. Porque, si la correlación poblacional es cero, $r\sqrt{n-2}/\sqrt{1-r^2}$ sigue una $t$ con $n-2$ grados de libertad (el error estándar se estima con la muestra). FDR no cambia la prueba, sino cómo se comparan los valores $p$: controla la proporción de enlaces falsos entre los conservados.
-16. $b$ traslada la curva (dónde está el 50%); $a$ cambia su pendiente (cuánto distingue entre personas cercanas).
-17. Es el centro de gravedad de la curva, la posición promedio de quienes eligen la respuesta (con población uniforme). Las curvas extremas nunca bajan a cero por un lado, así que su media depende del rango de $\theta$ considerado.
-18. Por independencia local, la proporción que elige ambas respuestas es la integral del producto de sus curvas (el solapamiento); $\phi$ compara ese solapamiento con lo esperable por azar, $b_1 b_2$.
-
 # Referencias {.unnumbered}
 
 ::: {#refs}
