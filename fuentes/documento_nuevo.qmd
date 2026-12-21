@@ -28,6 +28,17 @@ format:
       text: |
         \usepackage{float}
         \setlength{\emergencystretch}{3em}
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Índice"
+    toc-location: left
+    number-sections: true
+    embed-resources: true
+    html-math-method: mathml
+    fig-cap-location: bottom
+    theme: cosmo
+    format-links: false
 execute:
   eval: false
 ---
@@ -50,13 +61,13 @@ Cálculos, simulaciones y figuras hechos para esta guía. Sirven para ilustrar, 
 
 Las siete fuentes principales, en orden cronológico:
 
-1. @carpentras2019. Documento de trabajo que el propio equipo llama "proto-ResIN": propone usar un grafo de fuerzas para ubicar respuestas de encuestas en un espacio bidimensional.
+1. @carpentras2019, documento de trabajo que el propio equipo llama "proto-ResIN": propone usar un grafo de fuerzas para ubicar respuestas de encuestas en un espacio bidimensional.
 2. @carpentras2022, en *Scientific Reports*. Primera aplicación de peso: actitudes hacia las vacunas en 144 países.
 3. @luders2024, en *British Journal of Social Psychology*. Relación entre actitudes e identidad partidaria en EE. UU. (se usó la versión preprint).
 4. @carpentras2024, en *Humanities and Social Sciences Communications*. La especificación formal del método y su validación frente a la Teoría de Respuesta al Ítem. Es el texto central.
 5. @chen2025, en *Network Science*. El "huevo roto": la polarización ideológica en EE. UU. entre 2000 y 2020.
-6. @warncke2026. Preprint del tutorial del paquete `ResIN` para R.
-7. @carpentras_bnt. Manuscrito de capítulo que propone la Teoría de Redes de Creencias (BNT).
+6. @warncke2026, preprint del tutorial del paquete `ResIN` para R.
+7. @carpentras_bnt, manuscrito de capítulo que propone la Teoría de Redes de Creencias (BNT).
 
 Si tienes poco tiempo, el camino mínimo es: capítulos 1 a 4 para entender el método, capítulo 7 para aprender a leer un gráfico ResIN y capítulo 13 para aplicarlo en R.
 
